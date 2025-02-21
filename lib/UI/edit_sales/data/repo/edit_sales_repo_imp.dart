@@ -4,6 +4,8 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:pediaPOS/UI/edit_sales/data/models/store_model.dart';
 
+import '../../../../Data/Models/SQLiteModels/pos_tblsales_dtl_model.dart';
+import '../../../../Data/Models/SQLiteModels/pos_tblsales_model.dart';
 import '../../../../core/error/failure.dart';
 import '../../../../core/network/dio_helper/dio_helper.dart';
 import '../../../../core/utils/constants.dart';
@@ -14,7 +16,7 @@ import 'edit_sales_repo.dart';
 
 class EditSalesRepoImp extends EditSalesRepo {
   @override
-  Future<Either<Failure, List<OnlineBillsModel>>> getOnlineBills({
+  Future<Either<Failure, List<PosTblSalesModel>>> getOnlineBills({
     int? branchId,
     int? serialUser,
     int? dealerId,
@@ -55,8 +57,8 @@ class EditSalesRepoImp extends EditSalesRepo {
         jsonData = result.data;
       }
 
-      List<OnlineBillsModel> bills =
-          jsonData.map((json) => OnlineBillsModel.fromJson(json)).toList();
+      List<PosTblSalesModel> bills =
+          jsonData.map((json) => PosTblSalesModel.fromJson(json)).toList();
 
       return right(bills);
     } catch (e) {
@@ -102,7 +104,7 @@ class EditSalesRepoImp extends EditSalesRepo {
   }
 
   @override
-  Future<Either<Failure, List<OnlineBillsDetailsModel>>> getOnlineBillsDetails(
+  Future<Either<Failure, List<PosTblSalesDtlModel>>> getOnlineBillsDetails(
       {required int billId}) async {
     try {
       Map<String, dynamic> params = {
@@ -124,8 +126,8 @@ class EditSalesRepoImp extends EditSalesRepo {
         jsonData = result.data;
       }
 
-      List<OnlineBillsDetailsModel> stores = jsonData
-          .map((json) => OnlineBillsDetailsModel.fromJson(json))
+      List<PosTblSalesDtlModel> stores = jsonData
+          .map((json) => PosTblSalesDtlModel.fromJson(json))
           .toList();
 
       return right(stores);

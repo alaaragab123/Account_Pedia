@@ -33,7 +33,14 @@ class UserModel {
   bool prmPayMoney;
   bool prmReceiveMoney;
   bool prmPriceOrders;
-// all in sql
+  bool prmEditSales;
+  bool prmDeleteSales;
+  bool prmPrintSales;
+  bool prmSearchSales;
+
+
+
+ // all in sql
   UserModel({
     required this.userID,
     required this.userLang,
@@ -66,7 +73,11 @@ class UserModel {
     required this.prmDeferredSales,
     required this.prmPayMoney,
     required this.prmReceiveMoney,
-    required this.prmPriceOrders
+    required this.prmPriceOrders,
+    required this.prmEditSales,
+    required this.prmDeleteSales,
+    required this.prmPrintSales,
+    required this.prmSearchSales,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -103,6 +114,10 @@ class UserModel {
         prmPayMoney: json['PrmPayMoney'] == "1" ? true : false,
         prmReceiveMoney: json['PrmReceiveMoney'] == "1" ? true : false,
         prmPriceOrders: json['PrmPriceOrders'] == "1" ? true : false,
+       prmEditSales: json['PrmEditSales'] == "1" ? true : false,
+       prmDeleteSales: json['PrmDeleteSales'] == "1" ? true : false,
+       prmPrintSales: json['PrmPrintSales'] == "1" ? true : false,
+       prmSearchSales: json['PrmSearchSales'] == "1" ? true : false,
 
         
         );
@@ -141,7 +156,11 @@ class UserModel {
       'prmDeferredSales': prmDeferredSales,
       'prmPayMoney': prmPayMoney,
       'prmReceiveMoney': prmReceiveMoney,
-      'PrmPriceOrders':prmPriceOrders
+      'PrmPriceOrders':prmPriceOrders,
+      'PrmEditSales':prmEditSales,
+      'PrmDeleteSales':prmDeleteSales,
+      'PrmPrintSales':prmPrintSales,
+      'PrmSearchSales':prmSearchSales
     };
   }
 }

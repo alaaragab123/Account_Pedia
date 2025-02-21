@@ -2,8 +2,14 @@ import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
+import 'package:pediaPOS/Data/Models/SQLiteModels/pos_tblsales_dtl_model.dart';
+import 'package:pediaPOS/Data/Models/SQLiteModels/pos_tblsales_model.dart';
+import 'package:pediaPOS/UI/Sales/addInvoice.dart';
 import 'package:pediaPOS/UI/edit_sales/presentation/view_models/edit_sales_cubit/edit_sales_cubit.dart';
 import 'package:pediaPOS/UI/edit_sales/presentation/views/bill_details_view.dart';
+import 'package:pediaPOS/core/utils/network/cache_helper.dart';
+
+import '../../../../Globals/GlobalVariables.dart';
 
 class OnlineBillsList extends StatefulWidget {
   const OnlineBillsList({super.key});
@@ -20,7 +26,21 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocConsumer<EditSalesCubit, EditSalesState>(
+  listener: (context, state) {
+    if(state is GetBillDetailsSuccess){
+      GlobalVariables.dtl = state.onlineBillDetailsList;
+      if(CacheHelper.getData(key: 'prmEditSales') == true){
+        Navigator.of(context).push(MaterialPageRoute(
+            builder: (context) => AddInvoiceScreen()));
+      }
+
+
+    }
+   },
+  builder: (context, state) {
     return BlocBuilder<EditSalesCubit, EditSalesState>(
+       buildWhen: (previous, current) => current is GetOnlineBillsSuccess ||current is GetOnlineBillsLoading||current is GetOnlineBillsFailure,
       builder: (context, state) {
         if (state is GetOnlineBillsSuccess) {
           return Expanded(
@@ -38,18 +58,22 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                 margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
                 elevation: 4,
                 child: ListTile(
-                  onTap: () => Navigator.of(context).push(MaterialPageRoute(
+                  onTap: () {
+                    GlobalVariables.hdr =state.onlineBillsList ;
+                        context.read<EditSalesCubit>().getOnlineBillsDetails(billId: state.onlineBillsList[index].serialID!);
+/*                    Navigator.of(context).push(MaterialPageRoute(
                       builder: (context) => BillDetailsView(
-                          billId: state.onlineBillsList[index].serialID!))),
+                          billId: state.onlineBillsList[index].serialID!)));*/
+                  },
                   /*onTap: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (context) => EditInvoiceScreen())),*/
-                  leading: IconButton(
+                  leading:CacheHelper.getData(key: 'prmDeleteSales') == true? IconButton(
                       icon: Icon(Icons.delete_outline,
                           size: 25, color: Colors.white),
-                      onPressed: _deleteInvoice),
+                      onPressed: _deleteInvoice) : SizedBox(),
                   title: Text(
                       textDirection: TextDirection.rtl,
-                      ' اسم العميل : ${state.onlineBillsList[index].dealerName ?? ''}',
+                      ' رقم الفاتورة : ${state.onlineBillsList[index].serialUser ?? ''}',
                       style: TextStyle(
                         fontSize: 13.5,
                         color: Colors.white,
@@ -57,6 +81,13 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
+                      Text(
+                          textDirection: TextDirection.rtl,
+                          ' اسم العميل : ${state.onlineBillsList[index].dealerName ?? ''}',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: Colors.white,
+                          )),
                       Text(
                           textDirection: TextDirection.rtl,
                           "اجمالي السعر: ${state.onlineBillsList[index].docNetPrice ?? ''}",
@@ -92,6 +123,8 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
         }
       },
     );
+  },
+);
   }
 
   void _deleteInvoice() {

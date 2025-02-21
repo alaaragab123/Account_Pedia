@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pediaPOS/UI/edit_sales/data/models/online_bills_details_model.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import '../../../../Data/Models/SQLiteModels/pos_tblsales_dtl_model.dart';
 import '../view_models/edit_sales_cubit/edit_sales_cubit.dart';
 import 'edit_invoice_bottomnavigation.dart';
 
@@ -290,7 +291,7 @@ class ProductItem extends StatelessWidget {
 class ProductDetailsDialog extends StatefulWidget {
   const ProductDetailsDialog(
       {super.key, required this.onlineBillsDetailsModel});
-  final OnlineBillsDetailsModel onlineBillsDetailsModel;
+  final PosTblSalesDtlModel onlineBillsDetailsModel;
 
   @override
   State<ProductDetailsDialog> createState() => _ProductDetailsDialogState();

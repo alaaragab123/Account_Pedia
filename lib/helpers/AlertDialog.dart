@@ -2,6 +2,8 @@
 
 import 'package:flutter/material.dart';
 
+import '../core/utils/network/cache_helper.dart';
+
 
 class Testing extends StatefulWidget {
   const Testing({super.key});
@@ -46,10 +48,10 @@ Widget saveInvoiceDialog(
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            TextButton(
+            CacheHelper.getData(key: 'prmPrintSales') == true ? TextButton(
               child:   const Text("طباعة"),
               onPressed: printEvent,
-            ),
+            ) : SizedBox(),
             TextButton(
                 child: Text(" WhatsApp أرسال عبر "), onPressed: whatsEvent),
           ],

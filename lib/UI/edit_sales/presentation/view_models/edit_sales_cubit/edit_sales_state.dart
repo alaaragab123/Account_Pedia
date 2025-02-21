@@ -8,7 +8,7 @@ class EditSalesInitial extends EditSalesState {}
 class GetOnlineBillsLoading extends EditSalesState {}
 
 class GetOnlineBillsSuccess extends EditSalesState {
-  final List<OnlineBillsModel> onlineBillsList;
+  final List<PosTblSalesModel> onlineBillsList;
 
   GetOnlineBillsSuccess({required this.onlineBillsList});
 }
@@ -38,7 +38,7 @@ class GetStoresFailure extends EditSalesState {
 class GetBillDetailsLoading extends EditSalesState {}
 
 class GetBillDetailsSuccess extends EditSalesState {
-  final List<OnlineBillsDetailsModel> onlineBillDetailsList;
+  final List<PosTblSalesDtlModel> onlineBillDetailsList;
 
   GetBillDetailsSuccess({required this.onlineBillDetailsList});
 }

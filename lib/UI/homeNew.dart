@@ -114,10 +114,31 @@ class HomeNewScreenState extends State<HomeNewScreen> {
         icons.add('assets/images/investment.png');
         screens.add(4);
       }
-      if (true) {
+
+      if (_data[0]["prmSearchSales"] == "1") {
         titlePages.add('تعديل فاتورة بيع');
         icons.add('assets/images/report.png');
         screens.add(5);
+      }
+
+      if (_data[0]["prmDeleteSales"] == "1") {
+       CacheHelper.saveData(key: 'prmDeleteSales', value: true);
+      }else{
+        CacheHelper.saveData(key: 'prmDeleteSales', value: false);
+
+      }
+      if (_data[0]["prmEditSales"] == "1") {
+       CacheHelper.saveData(key: 'prmEditSales', value: true);
+      }else{
+        CacheHelper.saveData(key: 'prmEditSales', value: false);
+
+      }
+
+if (_data[0]["prmPrintSales"] == "1") {
+       CacheHelper.saveData(key: 'prmPrintSales', value: true);
+      }else{
+        CacheHelper.saveData(key: 'prmPrintSales', value: false);
+
       }
 
       if (_data[0]["prmReceiveMoney"] == "1") {

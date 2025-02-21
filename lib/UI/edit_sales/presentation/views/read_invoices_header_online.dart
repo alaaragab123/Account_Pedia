@@ -31,6 +31,10 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
     _dealerController.dispose();
     _invoiceNumberController.dispose();
     context.read<EditSalesCubit>().selectedDate = null;
+    context.read<EditSalesCubit>().dealerId = null;
+    context.read<EditSalesCubit>().branchId = null;
+
+
     super.dispose();
   }
 
@@ -63,6 +67,7 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
       onWillPop: () async {
         context.read<EditSalesCubit>().selectedDate = null;
         context.read<EditSalesCubit>().branchId = null;
+        context.read<EditSalesCubit>().dealerId = null;
         return true; // Allow pop
       },
       child: Scaffold(
@@ -87,7 +92,8 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
             IconButton(
                 icon: Icon(Icons.search, color: Colors.white, size: 23),
                 onPressed: () {
-                  context.read<EditSalesCubit>().getOnlineBills(
+                  if(context.read<EditSalesCubit>().billType = true) {
+                    context.read<EditSalesCubit>().getOnlineBills(
                         branchId: context.read<EditSalesCubit>().branchId,
                         serialUser: _invoiceNumberController.text.isNotEmpty
                             ? int.parse(_invoiceNumberController.text)
@@ -96,6 +102,9 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
                         selectedDate:
                             context.read<EditSalesCubit>().selectedDate,
                       );
+                  }else{
+
+                  }
                 })
           ],
         ),
@@ -120,6 +129,9 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
                   SizedBox(height: 10),
                   _buildDateField(),
                   SizedBox(height: 7),
+                  IconButton(onPressed: () {
+                    SQLiteDbProvider().getOfflineBills(dealerId: context.read<EditSalesCubit>().dealerId , dealerIDSqlite: context.read<EditSalesCubit>().dealerIdSqlLite ,  serialIdSqlite:context.read<EditSalesCubit>().serialUser , docDate: context.read<EditSalesCubit>().selectedDate,);
+                  }, icon: Icon(Icons.ac_unit , color: Colors.red , size: 50,))
                 ],
               ),
             ),
@@ -134,6 +146,7 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
     return Column(
       children: [
         SizedBox(height: 7),
+
         TypeAheadField<PosTblDealersModel>(
           hideOnEmpty: true,
           hideOnSelect: true,
@@ -158,6 +171,12 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
             setState(() {
               _selectedDealerPriceId = dealer.salPriceID;
               _dealerController.text = dealer.dealerName;
+              if(dealer.dealerID != 0){
+                context.read<EditSalesCubit>().dealerId =dealer.dealerID;
+              }else{
+                context.read<EditSalesCubit>().dealerIdSqlLite =dealer.dealerIDSqlite;
+              }
+              context.read<EditSalesCubit>().dealerId = dealer.dealerID;
               FocusScope.of(context).unfocus();
               GlobalVariables.hdr[0]
                 ..dealerId = dealer.dealerID
@@ -172,10 +191,14 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
   }
 
   Widget _buildTextField(String hintText, TextInputType keyboardType,
-      {TextEditingController? controller, FocusNode? focusNode}) {
+      {TextEditingController? controller, FocusNode? focusNode , }) {
     return TextFormField(
       controller: controller,
       focusNode: focusNode,
+      onChanged: (value) {
+        context.read<EditSalesCubit>().serialUser = int.parse(value)
+        ;
+      },
       style: TextStyle(fontSize: 14),
       textAlign: TextAlign.right,
       keyboardType: keyboardType,

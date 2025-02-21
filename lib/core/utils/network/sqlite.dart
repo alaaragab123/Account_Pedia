@@ -934,6 +934,48 @@ class SQLiteDbProvider extends ChangeNotifier {
         await db!.rawQuery('SELECT * FROM Pos_TblSales');
     return results.map((e) => PosTblSalesModel.fromJson(e)).toList();
   }
+  Future<List<PosTblSalesModel>> getOfflineBills({
+    int? dealerId,
+    int? dealerIDSqlite,
+    int? serialIdSqlite,
+    String? docDate,
+  }) async {
+    final db = await database;
+
+    // Base query
+    String query = "SELECT * FROM Pos_TblSales";
+
+    // List to store conditions
+    List<String> conditions = [];
+
+    // List to store query parameters
+    List<dynamic> queryParams = [];
+
+    if (dealerId != null) {
+      conditions.add("dealerId =$dealerId");
+     }
+    if (dealerIDSqlite != null) {
+      conditions.add("DealerIDSqlite =$dealerIDSqlite");
+     }
+    if (serialIdSqlite != null) {
+      conditions.add("serialIdSqlite =$serialIdSqlite");
+     }
+    if (docDate != null) {
+      conditions.add("DATE(docDate) = '$docDate'");
+
+    }
+
+    // Append conditions to query if there are any
+    if (conditions.isNotEmpty) {
+      query += " WHERE " + conditions.join(" AND ");
+    }
+print(query);
+    // Execute the query
+    List<Map<String, dynamic>> results = await db!.rawQuery(query, queryParams);
+print(results);
+    return results.map((e) => PosTblSalesModel.fromJson(e)).toList();
+  }
+
 
   Future<List<PosPricesModel>> getPosPriceData() async {
     final db = await database;

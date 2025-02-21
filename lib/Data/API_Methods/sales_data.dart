@@ -80,6 +80,24 @@ class SalesData {
       rethrow;
     }
   }
+  salesUpdate(List<PosTblSalesModel> hdr, List<PosTblSalesDtlModel> dtl) async {
+    try {
+      var conn = CacheHelper.getData(key: "Conn_str");
+      var jsonhdr =(hdr.map((e) => e.toMap()).toList());
+      var jsondtl =(dtl.map((e) => e.toMap()).toList());
+      print('0000');
+       print(jsondtl);
+      print('0000');
+
+      var response = await ServicesHandler().getServiceJSON(proName:"Api_Sales_update",params: {    'hdr' : jsonhdr,    'dtl' : jsondtl       },constr:conn);
+      return response;
+    } catch (ex) {
+      print(ex);
+
+      rethrow;
+    }
+  }
+
   //   moneycashInsert(List<PosTblTransMoneyModel> hdrCatchReceipt, List<PosTblSalesDtlModel> dtl) async {
   //   try {
   //     var conn = CacheHelper.getData(key: "Conn_str");

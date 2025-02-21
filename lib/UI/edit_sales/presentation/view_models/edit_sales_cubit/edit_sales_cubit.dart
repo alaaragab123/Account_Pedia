@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:pediaPOS/UI/edit_sales/data/models/online_bills_details_model.dart';
 import 'package:pediaPOS/UI/edit_sales/data/models/store_model.dart';
 
+import '../../../../../Data/Models/SQLiteModels/pos_tblsales_dtl_model.dart';
+import '../../../../../Data/Models/SQLiteModels/pos_tblsales_model.dart';
 import '../../../data/models/online_bills_model.dart';
 import '../../../data/repo/edit_sales_repo.dart';
 
@@ -15,7 +17,10 @@ class EditSalesCubit extends Cubit<EditSalesState> {
   int? branchId;
   int? serialUser;
   int? dealerId;
+  int? dealerIdSqlLite;
   String? selectedDate;
+
+  bool billType = false;
 
   void getOnlineBills({
     int? branchId,

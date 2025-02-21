@@ -38,7 +38,7 @@ import 'package:tafqit/tafqit.dart';
 // import 'package:url_launcher/url_launcher.dart';
 import 'package:whatsapp_share/whatsapp_share.dart';
 
-import '../../Data/API_Methods/Sales_data.dart';
+import '../../Data/API_Methods/sales_data.dart';
 import '../../Data/Models/SQLiteModels/fill_search_model.dart';
 import '../../Data/Models/SQLiteModels/pos_tblbarcodedtl.dart';
 import '../../Data/Models/SQLiteModels/pos_tbldealers_model.dart';
@@ -49,6 +49,7 @@ import '../../Data/Models/agent_model.dart';
 
 // import '../../Data/Provider/user_provider.dart';
 import '../../Globals/GlobalVariables.dart';
+import '../../core/utils/shared_widgets/confirmation_dialog.dart';
 import '../Pdf/New_GeneratePdf.dart';
 
 class AddInvoiceScreen extends StatefulWidget {
@@ -204,61 +205,83 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
         backgroundColor: Colors.white,
         appBar: AppBar(
           backgroundColor: Color(0xff415769),
-          title: const Text("المبيعات", style: TextStyle(
-              fontSize: 15, color: Colors.white, fontWeight: FontWeight.w500),),
+          title:
+
+          Text(
+            GlobalVariables.hdr.isEmpty ||
+                (GlobalVariables.hdr.isNotEmpty &&
+                    GlobalVariables.hdr[0].serialID == 0)
+                ? "المبيعات"
+                : "تعديل فاتورة مبيعات رقم ${GlobalVariables.hdr[0]
+                .serialUser}",
+            style: TextStyle(
+              fontSize: 15,
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
           centerTitle: true,
           leading: IconButton(
             icon: const Icon(
-              Icons.arrow_back_ios, color: Colors.white, size: 21,),
+              Icons.arrow_back_ios,
+              color: Colors.white,
+              size: 21,
+            ),
             onPressed: goBack,
           ),
-          actions: <Widget>[
-            PopupMenuButton(
-                icon: const Icon(Icons.close, color: Colors.white,),
+          actions: [
+            if (GlobalVariables.hdr.isEmpty ||
+                (GlobalVariables.hdr.isNotEmpty &&
+                    GlobalVariables.hdr[0].serialID == 0))
+              PopupMenuButton(
+                icon: const Icon(Icons.close, color: Colors.white),
                 itemBuilder: (context) {
                   return [
                     const PopupMenuItem<int>(
                       value: 0,
-                      child: Text("الغاء الفاتورة",
-                        style: TextStyle(fontFamily: "alex", fontSize: 14),),
+                      child: Text(
+                        "الغاء الفاتورة",
+                        style: TextStyle(fontFamily: "alex", fontSize: 14),
+                      ),
                     ),
                   ];
                 },
                 onSelected: (value) async {
                   bool result = await InternetConnectionChecker.instance
                       .hasConnection;
-                  if (result == true) {
-                    if (value == 0) {
-                      setState(() async {
-                        var userID = GlobalVariables.hdr[0].userCreate;
-                        var agent = GlobalVariables.hdr[0].agentId;
-                        var x = await SQLiteDbProvider.db.getMaxCode(2);
-                        GlobalVariables.hdr.clear();
-                        GlobalVariables.dtl.clear();
-                        if (GlobalVariables.hdr.isEmpty) {
-                          PosTblSalesModel hdr1 = PosTblSalesModel(
-                              serialIdSqlite: x,
-                              agentId: agent,
-                              payKind: 1,
-                              userCreate: userID,
-                              createDate: DateTime.now().toString(),
-                              printCount: 0,
-                              serialID: 0,
-                              docDate: DateTime.now().toString(),
-                              docCase: 0,
-                              docOn: 0,
-                              docOnID: 0,
-                              refNo: x.toString());
-                          GlobalVariables.hdr.add(hdr1);
-                        }
-                        controlerDealerName.text =
-                            GlobalVariables.hdr[0].dealerName;
-                      });
-                    }
+                  if (result && value == 0) {
+                    setState(() async {
+                      var userID = GlobalVariables.hdr[0].userCreate;
+                      var agent = GlobalVariables.hdr[0].agentId;
+                      var x = await SQLiteDbProvider.db.getMaxCode(2);
+                      GlobalVariables.hdr.clear();
+                      GlobalVariables.dtl.clear();
+                      if (GlobalVariables.hdr.isEmpty) {
+                        PosTblSalesModel hdr1 = PosTblSalesModel(
+                          serialIdSqlite: x,
+                          agentId: agent,
+                          payKind: 1,
+                          userCreate: userID,
+                          createDate: DateTime.now().toString(),
+                          printCount: 0,
+                          serialID: 0,
+                          docDate: DateTime.now().toString(),
+                          docCase: 0,
+                          docOn: 0,
+                          docOnID: 0,
+                          refNo: x.toString(),
+                        );
+                        GlobalVariables.hdr.add(hdr1);
+                      }
+                      controlerDealerName.text =
+                          GlobalVariables.hdr[0].dealerName;
+                    });
                   }
-                }),
+                },
+              ),
           ],
         ),
+
         floatingActionButton: FloatingActionButton(
           child: Icon(Icons.person_outline),
           onPressed: () {
@@ -563,7 +586,6 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                 ),
                 Expanded(
                   child: ListView.builder(
-
                       physics: const BouncingScrollPhysics(),
                       itemBuilder: (context, index) =>
                           Padding(
@@ -908,7 +930,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
       // var x=GlobalVariables.dtl.firstWhere((element) => element.itemId==item.itemID);
       PosTblSalesDtlModel dtl1 = PosTblSalesDtlModel(
           recId: GlobalVariables.dtl.length + 1,
-          serialId: 0,
+          serialId: GlobalVariables.hdr[0].serialID ?? 0,
           serialIdSqlite: GlobalVariables.hdr[0].serialIdSqlite,
           codeDtl: codeDtl == "" ? getCodeDtl(item.itemID.toString()) : codeDtl,
           branchIdDtl: agent.branchID,
@@ -1018,7 +1040,19 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
   }
 
   void goBack() {
-    Navigator.pushReplacementNamed(context, HomeNewScreen.route);
+    if (GlobalVariables.hdr[0].serialID != 0) {
+      showExitDialog(context, onPressedNo: () {
+        Navigator.of(context).pop();
+      }, onPressedYes: () {
+        GlobalVariables.hdr = [];
+        GlobalVariables.dtl = [];
+        Navigator.of(context).pop();
+        Navigator.of(context).pop();
+       },);
+    } else {
+      Navigator.pushReplacementNamed(context, HomeNewScreen.route);
+
+    }
   }
 
   String getCodeDtl(String itemCode) {
@@ -1633,9 +1667,20 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                     print("========DeforeDone-====");
 
                                     try {
-                                      final response = await Api.salesInsert(
-                                          GlobalVariables.hdr,
-                                          GlobalVariables.dtl);
+                                      var response ;
+                                      if(GlobalVariables.hdr[0].serialID ==0){
+                                        print('salesInsert');
+                                          response = await Api.salesInsert(
+                                            GlobalVariables.hdr,
+                                            GlobalVariables.dtl);
+
+                                      }else{
+                                        print('salesUpdate');
+
+                                        response = await Api.salesUpdate(
+                                            GlobalVariables.hdr,
+                                            GlobalVariables.dtl);
+                                      }
                                       if (response[0]["Result"] == "O.K") {
                                         await SQLiteDbProvider.db
                                             .updateListProducts(
@@ -1825,6 +1870,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                           calc();
                                         });
                                       }
+
                                     } catch (e) {
                                       print(e);
                                     }
@@ -2659,6 +2705,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
 
                     calc();
                   });
+
                   Navigator.of(context).pop();
                   // print("PayKindFromSql : - ${GlobalVariables.hdr[0].payKind}");
                   print(GlobalVariables.hdr[0].docNetPrice);

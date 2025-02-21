@@ -3,10 +3,14 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter/material.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pediaPOS/UI/S/read_invoice_offline.dart';
 import 'package:pediaPOS/UI/S/read_invoice_online.dart';
 import 'package:pediaPOS/UI/Sales/read_invoices_header_offline.dart';
 import 'package:pediaPOS/UI/Sales/read_invoices_header_online.dart';
+import 'package:pediaPOS/UI/edit_sales/presentation/view_models/edit_sales_cubit/edit_sales_cubit.dart';
+
+import '../../core/utils/network/cache_helper.dart';
 
 class InvoicesDownt1 extends StatefulWidget {
   @override
@@ -16,11 +20,17 @@ class InvoicesDownt1 extends StatefulWidget {
 }
 
 class Invoices extends State<InvoicesDownt1> {
+  late String? selectedValue;
+  @override
+  void initState() {
+    print(CacheHelper.getData(key: "ConnectionMode"));
+    selectedValue = (CacheHelper.getData(key: "ConnectionMode") ?? false) == false ? items[1] :items[0] ;
+    super.initState();
+  }
   final List<String> items = [
     'الفواتير المرسله',
     'الفواتير الغير مرسله',
   ];
-  String? selectedValue;
   var teller = "الفواتير المرسله";
 
   @override
@@ -35,15 +45,6 @@ class Invoices extends State<InvoicesDownt1> {
         child: DropdownButton2<String>(
           isExpanded: true,
           style: TextStyle(fontSize: 13.5, color: Colors.black),
-          hint: Text(
-            'الفواتير المرسله',
-            style: TextStyle(
-                fontSize: 13.5,
-                color: Colors.black54,
-                fontFamily: "alex",
-                fontWeight: FontWeight.w500
-            ),
-          ),
           items: items
               .map((String item) => DropdownMenuItem<String>(
             value: item,
@@ -59,23 +60,17 @@ class Invoices extends State<InvoicesDownt1> {
           ))
               .toList(),
           value: selectedValue,
+
           onChanged: (String? value) {
             setState(() {
               selectedValue = value;
+              if(selectedValue == items[0] ) {
+                context.read<EditSalesCubit>().billType = true;
+              }else{
+                context.read<EditSalesCubit>().billType = false;
+
+              }
             });
-
-            if (value == 'الفواتير المرسله') {
-              Navigator.of(context).push(MaterialPageRoute(builder: (context){
-                return SalesDataOnline();
-              }));
-              print('الفواتير المرسله');
-            } else if (value == 'الفواتير الغير مرسله') {
-              Navigator.of(context).push(MaterialPageRoute(builder: (context){
-                return SalesDataOffline();
-              }));
-              print('الفواتير الغير المرسله');
-
-            }
           },
           buttonStyleData: const ButtonStyleData(
             padding: EdgeInsets.symmetric(horizontal: 5),
