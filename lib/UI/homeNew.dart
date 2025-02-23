@@ -1076,7 +1076,7 @@ if (_data[0]["prmPrintSales"] == "1") {
         }) {
           switch (screens) {
             case 0:
-              AppNavigator.navigateOff(context, const AddInvoiceScreen());
+              AppNavigator.navigateTo(context, const AddInvoiceScreen());
               break;
 
             case 1:

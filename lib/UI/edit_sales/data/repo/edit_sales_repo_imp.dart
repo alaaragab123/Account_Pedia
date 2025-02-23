@@ -10,6 +10,7 @@ import '../../../../core/error/failure.dart';
 import '../../../../core/network/dio_helper/dio_helper.dart';
 import '../../../../core/utils/constants.dart';
 import '../../../../core/utils/network/cache_helper.dart';
+import '../models/delete_bill_model.dart';
 import '../models/online_bills_details_model.dart';
 import '../models/online_bills_model.dart';
 import 'edit_sales_repo.dart';
@@ -128,6 +129,42 @@ class EditSalesRepoImp extends EditSalesRepo {
 
       List<PosTblSalesDtlModel> stores = jsonData
           .map((json) => PosTblSalesDtlModel.fromJson(json))
+          .toList();
+
+      return right(stores);
+    } catch (e) {
+      if (e is DioException) {
+        return left(ServerFailure.fromDioError(e));
+      }
+      return left(ServerFailure(e.toString()));
+    }
+  }
+  @override
+  Future<Either<Failure, List<DeleteBillModel>>> deleteBill(
+      {required int billId}) async {
+    try {
+      Map<String, dynamic> params = {
+        "NUserID" : "${await CacheHelper.getData(key: AppConst.kUserId)}",
+        "NPrimaryKey": "$billId",
+      };
+
+      String url = 'Select?proName=Pos_TblSales_delete_&Params=${jsonEncode([
+        params
+      ])}&Constr=${await CacheHelper.getData(key: AppConst.kConnStr)}';
+
+      print("Final URL: $url");
+
+      var result = await DioHelper.getData(url: url);
+
+      List<dynamic> jsonData;
+      if (result.data is String) {
+        jsonData = jsonDecode(result.data);
+      } else {
+        jsonData = result.data;
+      }
+
+      List<DeleteBillModel> stores = jsonData
+          .map((json) => DeleteBillModel.fromJson(json))
           .toList();
 
       return right(stores);

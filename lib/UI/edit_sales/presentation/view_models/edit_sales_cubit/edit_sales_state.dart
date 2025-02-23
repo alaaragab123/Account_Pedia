@@ -48,3 +48,23 @@ class GetBillDetailsFailure extends EditSalesState {
 
   GetBillDetailsFailure({required this.errorMessage});
 }
+class GetOfflineBills extends EditSalesState {
+  final List<PosTblSalesModel> offlineBillsList;
+
+  GetOfflineBills({required this.offlineBillsList});
+}
+
+// delete bill
+class DeleteBillLoading extends EditSalesState {}
+
+class DeleteBillSuccess extends EditSalesState {
+  final List<DeleteBillModel> deleteBillModel;
+
+  DeleteBillSuccess({required this.deleteBillModel});
+}
+
+class DeleteBillFailure extends EditSalesState {
+  final String errorMessage;
+
+  DeleteBillFailure({required this.errorMessage});
+}

@@ -134,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             Padding(padding: EdgeInsets.only(right: 7)),
                             Icon(
                               Icons.send,
-                              size: 20,
+                              size: 20,color: Colors.white,
                             ),
                           ],
                         ),

@@ -51,6 +51,7 @@ import '../../Data/Models/agent_model.dart';
 import '../../Globals/GlobalVariables.dart';
 import '../../core/utils/shared_widgets/confirmation_dialog.dart';
 import '../Pdf/New_GeneratePdf.dart';
+import '../edit_sales/presentation/views/read_invoices_header_online.dart';
 
 class AddInvoiceScreen extends StatefulWidget {
   const AddInvoiceScreen({
@@ -1044,13 +1045,15 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
       showExitDialog(context, onPressedNo: () {
         Navigator.of(context).pop();
       }, onPressedYes: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop();
         GlobalVariables.hdr = [];
         GlobalVariables.dtl = [];
-        Navigator.of(context).pop();
-        Navigator.of(context).pop();
-       },);
+      },);
     } else {
-      Navigator.pushReplacementNamed(context, HomeNewScreen.route);
+      Navigator.of(context).pop();
+
+      // Navigator.pushReplacementNamed(context, HomeNewScreen.route);
 
     }
   }
@@ -1667,14 +1670,14 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                     print("========DeforeDone-====");
 
                                     try {
-                                      var response ;
-                                      if(GlobalVariables.hdr[0].serialID ==0){
+                                      var response;
+                                      if (GlobalVariables.hdr[0].serialID ==
+                                          0) {
                                         print('salesInsert');
-                                          response = await Api.salesInsert(
+                                        response = await Api.salesInsert(
                                             GlobalVariables.hdr,
                                             GlobalVariables.dtl);
-
-                                      }else{
+                                      } else {
                                         print('salesUpdate');
 
                                         response = await Api.salesUpdate(
@@ -1870,7 +1873,6 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                           calc();
                                         });
                                       }
-
                                     } catch (e) {
                                       print(e);
                                     }
@@ -1891,7 +1893,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
 
                                     // ScaffoldMessenger.of(context).showSnackBar(snackBar);
                                     //  }
-                                  } else {
+                                  }
+                                  else {
                                     int? result = await SQLiteDbProvider.db
                                         .saveSalesInv(
                                         hdr: GlobalVariables.hdr[0],

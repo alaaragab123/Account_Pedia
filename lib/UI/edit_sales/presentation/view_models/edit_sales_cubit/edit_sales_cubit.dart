@@ -5,6 +5,9 @@ import 'package:pediaPOS/UI/edit_sales/data/models/store_model.dart';
 
 import '../../../../../Data/Models/SQLiteModels/pos_tblsales_dtl_model.dart';
 import '../../../../../Data/Models/SQLiteModels/pos_tblsales_model.dart';
+import '../../../../../Globals/GlobalVariables.dart';
+import '../../../../../core/utils/network/sqlite.dart';
+import '../../../data/models/delete_bill_model.dart';
 import '../../../data/models/online_bills_model.dart';
 import '../../../data/repo/edit_sales_repo.dart';
 
@@ -56,6 +59,8 @@ class EditSalesCubit extends Cubit<EditSalesState> {
         errorMessage: fail.message,
       ));
     }, (onlineBillDetailsList) {
+      GlobalVariables.dtl =  onlineBillDetailsList;
+
       emit(GetBillDetailsSuccess(onlineBillDetailsList: onlineBillDetailsList));
     });
   }
@@ -72,4 +77,36 @@ class EditSalesCubit extends Cubit<EditSalesState> {
       emit(GetStoresSuccess(storesList: storesList));
     });
   }
+  void deleteBill({    required int billId,
+  }) async {
+    emit(DeleteBillLoading());
+    var result = await editSalesRepo.deleteBill(billId: billId);
+    result.fold((fail) {
+      debugPrint("error while get delete bill ${fail.message}");
+      emit(DeleteBillFailure(
+        errorMessage: fail.message,
+      ));
+    }, (deleteBillModel) {
+      emit(DeleteBillSuccess(deleteBillModel: deleteBillModel));
+    });
+  }
+
+  Future<void> fetchOfflineBillsWithSearch() async {
+    final bills = await SQLiteDbProvider().getOfflineBills(
+      dealerId: dealerId,
+      dealerIDSqlite: dealerIdSqlLite,
+      serialIdSqlite: serialUser,
+      docDate: selectedDate,
+    );
+
+     emit(GetOfflineBills(offlineBillsList: bills));
+  }
+  Future<void> fetchOfflineBills() async {
+    final bills = await SQLiteDbProvider().getOfflineBills(
+
+    );
+
+     emit(GetOfflineBills(offlineBillsList: bills));
+  }
+
 }

@@ -13,6 +13,8 @@ import 'package:pediaPOS/core/utils/network/cache_helper.dart';
 import 'package:pediaPOS/theme/app_colors.dart';
 import 'package:provider/provider.dart';
 
+import 'edit_sales/presentation/view_models/edit_sales_cubit/edit_sales_cubit.dart';
+
 class NavigationDrawer extends StatefulWidget {
   const NavigationDrawer({Key? key}) : super(key: key);
 
@@ -40,6 +42,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
   // Save switch state to SharedPreferences
   void _saveSwitchState(bool value) async {
     CacheHelper.saveData(key: "ConnectionMode", value: value);
+    context.read<EditSalesCubit>().billType = value;
   }
 
   @override

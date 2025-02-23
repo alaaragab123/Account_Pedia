@@ -984,10 +984,16 @@ print(results);
     return results.map((e) => PosPricesModel.fromJson(e)).toList();
   }
 
-  Future<List<PosTblSalesDtlModel>> getDtlData() async {
+  Future<List<PosTblSalesDtlModel>> getDtlData({required}) async {
     final db = await database;
     List<Map<String, dynamic>> results =
         await db!.rawQuery('SELECT * FROM Pos_TblSalesDtl');
+    return results.map((e) => PosTblSalesDtlModel.fromJson(e)).toList();
+  }
+  Future<List<PosTblSalesDtlModel>> getDtlDataById({required int serialIdSqlite}) async {
+    final db = await database;
+    List<Map<String, dynamic>> results =
+        await db!.rawQuery('SELECT * FROM Pos_TblSalesDtl where serialIdSqlite = $serialIdSqlite');
     return results.map((e) => PosTblSalesDtlModel.fromJson(e)).toList();
   }
 
@@ -1244,4 +1250,29 @@ print(results);
       );
     }
   }
+  Future<void> deleteSalesBySerialId(int serialIdSqlite) async {
+    final db = await database;
+
+    if (db != null) {
+      await db.transaction((txn) async {
+        // Delete from Pos_TblSalesDtl first (to maintain foreign key constraints, if any)
+        await txn.delete(
+          'Pos_TblSalesDtl',
+          where: 'serialIdSqlite = $serialIdSqlite',
+         );
+
+        // Delete from Pos_TblSales
+        await txn.delete(
+          'Pos_TblSales',
+          where: 'serialIdSqlite = $serialIdSqlite',
+         );
+      });
+
+      print("Deleted records with serialIdSqlite = $serialIdSqlite");
+      notifyListeners(); // Notify UI about changes if using Provider
+    } else {
+      print("Database not initialized");
+    }
+  }
+
 }

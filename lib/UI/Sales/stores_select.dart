@@ -36,7 +36,7 @@ class Stores extends State<StoresDropDown> {
           final storesNames =
               state.storesList.map((city) => city.storeName ?? '').toList();
           final stores = state.storesList;
-          return CustomDropdown(
+          return  CustomDropdown(
               items: storesNames,
               onChanged: (value) {
                 final selectedStore = stores.firstWhere(
@@ -45,7 +45,7 @@ class Stores extends State<StoresDropDown> {
                 context.read<EditSalesCubit>().branchId =
                     selectedStore.storeID!;
               },
-              hint: 'اختر القسم');
+              hint: 'اختر الفرع');
         } else if (state is GetStoresLoading) {
           return Skeletonizer(
               child: CustomDropdown(
