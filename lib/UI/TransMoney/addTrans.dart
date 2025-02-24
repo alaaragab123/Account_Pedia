@@ -1,4 +1,4 @@
-// ignore_for_file: unused_field, prefer_final_fields, camel_case_types, use_super_parameters, file_names, avoid_print, non_constant_identifier_names, body_might_complete_normally_nullable, unnecessary_brace_in_string_interps, unused_local_variable
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_typeahead/flutter_typeahead.dart';
@@ -9,9 +9,16 @@ import 'package:pediaPOS/Data/Models/SQLiteModels/pr_TblTransMony.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/pr_TblTransMonyDtl.dart';
 import 'package:pediaPOS/Data/Models/agent_model.dart';
 import 'package:pediaPOS/Globals/globalVariables.dart';
+import 'package:pediaPOS/UI/TransMoney/bluetooth.dart';
+import 'package:pediaPOS/bluetooth_module/blue_tooth_scanner.dart';
 import 'package:pediaPOS/core/utils/network/cache_helper.dart';
 import 'package:pediaPOS/core/utils/network/sqlite.dart';
 import 'package:pediaPOS/helpers/Custom_Button.dart';
+import 'package:pediaPOS/helpers/Custom_TextFormField.dart';
+import 'package:whatsapp_share/whatsapp_share.dart';
+
+import '../../myjob/item_design_begin.dart';
+import '../TransMoney/print_pdf.dart';
 
 
 class addTransScreen extends StatefulWidget {
@@ -67,9 +74,23 @@ class addTransScreenState extends State<addTransScreen> {
   void initState() {
     super.initState();
     init();
-  }
+    resetPage();
 
-  init() async {
+  }
+  void resetPage() {
+    sheekNumcontroller.clear();
+    bankcontroller.clear();
+    transcontroller.clear();
+    clientnameController.clear();
+    priceController.clear();
+    invoiceNumController.clear();
+    commentController.clear();
+
+
+
+    GlobalVariables.hdrCatchReceipt.clear();
+    GlobalVariables.dtlCatchReceipt.clear();
+  }  init() async {
     var userID = CacheHelper.getData(key: "User_ID");
     var agents = await SQLiteDbProvider.db.getAgent();
     AgentModel agent = agents[0];
@@ -191,140 +212,140 @@ class addTransScreenState extends State<addTransScreen> {
                 (_cashSelect || _creditselect)
                     ? Container()
                     : Column(
-                        children: [
-                          Directionality(
-                            textDirection: TextDirection.rtl,
-                            child: TextFormField(
-                              style: TextStyle(fontSize: 14),
-                              controller: sheekNumcontroller,
-                              onChanged: (value) {
-                                sheekNumcontroller.text = value;
-                                GlobalVariables.hdrCatchReceipt[0].cheekNo =
-                                    value;
-                              },
-                              decoration: InputDecoration(
-                                  hintText: "رقم الشيك",
-                                  labelStyle: TextStyle(color: Colors.white),
-                                  suffixIcon: Icon(Icons.rate_review_outlined,color: Colors.black54),
-                                  hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
-                                  enabledBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
-
-                                  ),
-                                  isCollapsed: true,
-                                  contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
-
-                            ),
-                          ),),
-                          const SizedBox(
-                            height: 20,
+                  children: [
+                    Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: TextFormField(
+                        style: TextStyle(fontSize: 14),
+                        controller: sheekNumcontroller,
+                        onChanged: (value) {
+                          sheekNumcontroller.text = value;
+                          GlobalVariables.hdrCatchReceipt[0].cheekNo =
+                              value;
+                        },
+                        decoration: InputDecoration(
+                          hintText: "رقم الشيك",
+                          labelStyle: TextStyle(color: Colors.white),
+                          suffixIcon: Icon(Icons.rate_review_outlined,color: Colors.black54),
+                          hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
+                          enabledBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
                           ),
-                          TypeAheadField<PosTblDealersModel>(
-                            hideOnEmpty: true,
-                            hideOnSelect: true,
-                            hideWithKeyboard: true,
-                            hideOnUnfocus: true,
-                            controller: bankcontroller,
-                            suggestionsCallback: (pattern) async {
-                              if (pattern.length > 1) {
-                                return await SQLiteDbProvider.db
-                                    .getBankByName(pattern);
+                          focusedBorder: OutlineInputBorder(
+                              borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
+
+                          ),
+                          isCollapsed: true,
+                          contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
+
+                        ),
+                      ),),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    TypeAheadField<PosTblDealersModel>(
+                      hideOnEmpty: true,
+                      hideOnSelect: true,
+                      hideWithKeyboard: true,
+                      hideOnUnfocus: true,
+                      controller: bankcontroller,
+                      suggestionsCallback: (pattern) async {
+                        if (pattern.length > 1) {
+                          return await SQLiteDbProvider.db
+                              .getBankByName(pattern);
+                        } else {
+                          return [];
+                        }
+                      },
+                      builder: (context, controller, focusNode) {
+                        return Directionality(
+                          textDirection: TextDirection.rtl,
+                          child: TextFormField(
+                            style: TextStyle(fontSize: 14),
+                            textAlign: TextAlign.right,
+                            textDirection: TextDirection.rtl,
+                            onFieldSubmitted: (value) {},
+                            controller: controller,
+                            validator: (value) {
+                              if (value == null || value.isEmpty) {
+                                return "برجاء إدخال اسم البنك";
                               } else {
-                                return [];
+                                return null;
                               }
                             },
-                            builder: (context, controller, focusNode) {
-                              return Directionality(
-                                textDirection: TextDirection.rtl,
-                                child: TextFormField(
-                                  style: TextStyle(fontSize: 14),
-                                  textAlign: TextAlign.right,
-                                  textDirection: TextDirection.rtl,
-                                  onFieldSubmitted: (value) {},
-                                  controller: controller,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return "برجاء إدخال اسم البنك";
-                                    } else {
-                                      return null;
-                                    }
-                                  },
-                                  focusNode: focusNode,
-                                  autofocus: false,
-                                  decoration: const InputDecoration(
-                                    hintText: "اسم البنك",
-                                    labelStyle: TextStyle(color: Colors.white),
-                                    suffixIcon: Icon(Icons.food_bank_outlined,color: Colors.black54),
-                                    hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
-                                    enabledBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
+                            focusNode: focusNode,
+                            autofocus: false,
+                            decoration: const InputDecoration(
+                              hintText: "اسم البنك",
+                              labelStyle: TextStyle(color: Colors.white),
+                              suffixIcon: Icon(Icons.food_bank_outlined,color: Colors.black54),
+                              hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
+                              enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
 
-                                    ),
-                                    isCollapsed: true,
-                                    contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
+                              ),
+                              isCollapsed: true,
+                              contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
 
-                                  ),
-                                ),
-                              );
-                            },
-                            //   **************
-                            itemBuilder: (context, dealer) {
-                              final x = dealer;
-                              return ListTile(
-                                title: Text("${x.dealerName}  "),
-                              );
-                            },
-                            onSelected: (dealer) async {
-                              setState(() {
-                                // PriceSaleIdOfDealerSelected = dealer.salPriceID;
-                                // print(
-                                //     "PriceSaleIdOfDealerSelected=$PriceSaleIdOfDealerSelected");
-                                bankcontroller.text = dealer.dealerName;
-                                GlobalVariables.hdrCatchReceipt[0].dealerId =
-                                    dealer.dealerID;
-                                GlobalVariables.hdrCatchReceipt[0].dealerName =
-                                    dealer.dealerName;
-                                GlobalVariables.hdrCatchReceipt[0].dbAcc =
-                                    dealer.glRefID;
-                                GlobalVariables.hdrCatchReceipt[0].cheekNo =
-                                    sheekNumcontroller.text;
-
-                                // GlobalVariables.dtlCatchReceipt[0].DealerID =
-                                //     dealer.dealerID;
-                                // GlobalVariables.dtlCatchReceipt[0].dealerName =
-                                //     dealer.dealerName;
-                                // GlobalVariables.dtlCatchReceipt[0].AccId =
-                                //     dealer.glRefID;
-                                // GlobalVariables.dtlCatchReceipt[0].CrDbValue= double.tryParse(priceController.text);
-                                // GlobalVariables.dtlCatchReceipt[0].InvNo=invoiceNumController.text;
-
-                                // if (_place == Place.cash) {
-                                //   GlobalVariables.hdrCatchReceipt[0].payMethod =
-                                //       1;
-                                // } else if (_place == Place.credit) {
-                                //   GlobalVariables.hdrCatchReceipt[0].payMethod =
-                                //       3;
-                                // } else if (_place == Place.check) {
-                                //   GlobalVariables.hdrCatchReceipt[0].payMethod =
-                                //       2;
-                                // }
-                                // FocusScope.of(context).unfocus();
-                                // GlobalVariables.hdr[0].dealerId = dealer.dealerID;
-                                // GlobalVariables.hdr[0].dealerIDSqlite =
-                                //     dealer.dealerIDSqlite;
-                                // GlobalVariables.hdr[0].dealerName =
-                                //     dealer.dealerName;
-                              });
-                            },
+                            ),
                           ),
-                        ],
-                      ),
+                        );
+                      },
+                      //   **************
+                      itemBuilder: (context, dealer) {
+                        final x = dealer;
+                        return ListTile(
+                          title: Text("${x.dealerName}  "),
+                        );
+                      },
+                      onSelected: (dealer) async {
+                        setState(() {
+                          // PriceSaleIdOfDealerSelected = dealer.salPriceID;
+                          // print(
+                          //     "PriceSaleIdOfDealerSelected=$PriceSaleIdOfDealerSelected");
+                          bankcontroller.text = dealer.dealerName;
+                          GlobalVariables.hdrCatchReceipt[0].dealerId =
+                              dealer.dealerID;
+                          GlobalVariables.hdrCatchReceipt[0].dealerName =
+                              dealer.dealerName;
+                          GlobalVariables.hdrCatchReceipt[0].dbAcc =
+                              dealer.glRefID;
+                          GlobalVariables.hdrCatchReceipt[0].cheekNo =
+                              sheekNumcontroller.text;
+
+                          // GlobalVariables.dtlCatchReceipt[0].DealerID =
+                          //     dealer.dealerID;
+                          // GlobalVariables.dtlCatchReceipt[0].dealerName =
+                          //     dealer.dealerName;
+                          // GlobalVariables.dtlCatchReceipt[0].AccId =
+                          //     dealer.glRefID;
+                          // GlobalVariables.dtlCatchReceipt[0].CrDbValue= double.tryParse(priceController.text);
+                          // GlobalVariables.dtlCatchReceipt[0].InvNo=invoiceNumController.text;
+
+                          // if (_place == Place.cash) {
+                          //   GlobalVariables.hdrCatchReceipt[0].payMethod =
+                          //       1;
+                          // } else if (_place == Place.credit) {
+                          //   GlobalVariables.hdrCatchReceipt[0].payMethod =
+                          //       3;
+                          // } else if (_place == Place.check) {
+                          //   GlobalVariables.hdrCatchReceipt[0].payMethod =
+                          //       2;
+                          // }
+                          // FocusScope.of(context).unfocus();
+                          // GlobalVariables.hdr[0].dealerId = dealer.dealerID;
+                          // GlobalVariables.hdr[0].dealerIDSqlite =
+                          //     dealer.dealerIDSqlite;
+                          // GlobalVariables.hdr[0].dealerName =
+                          //     dealer.dealerName;
+                        });
+                      },
+                    ),
+                  ],
+                ),
                 const SizedBox(
                   height: 20,
                 ),
@@ -449,7 +470,8 @@ class addTransScreenState extends State<addTransScreen> {
                             double.tryParse(value);
                         print(GlobalVariables.dtlCatchReceipt[0].CrDbValue);
                         print("///////////////////////");
-                        print(GlobalVariables.hdrCatchReceipt[0].totValue);
+                        print(GlobalVariables.hdrCatchReceipt[0].totValue);                        print(GlobalVariables.hdrCatchReceipt[0].totValue);
+
                       });
                       // ScaffoldMessenger.of(context).showSnackBar(
                       //   SnackBar(content: Text('Saved value: $_savedValue')),
@@ -531,18 +553,23 @@ class addTransScreenState extends State<addTransScreen> {
                   onTap: () async {
                     if (formKey.currentState?.validate() ?? false) {
                       var checker_Connection_Mode =
-                          CacheHelper.getData(key: "ConnectionMode");
+                      CacheHelper.getData(key: "ConnectionMode");
                       print(
                           "checker_Connection_Mode_Value=====$checker_Connection_Mode");
                       print(
                           "=======${GlobalVariables.dtlCatchReceipt[0].CrDbValue}");
+                      print(
+                          "=======${GlobalVariables.dtlCatchReceipt[0].dealerName}");
+                      print(
+                          "=======${GlobalVariables.dtlCatchReceipt[0].InvPay}");
+
+                      print(
+                          "=======${GlobalVariables.dtlCatchReceipt[0].InvRest}");
                       //    print("Value Of Result = $result");
 
-                      bool result =
-                          await InternetConnectionChecker.instance.hasConnection;
-                      if (result == true && checker_Connection_Mode == true) {
-                        print(
-                            "PayMethodValue==${GlobalVariables.hdrCatchReceipt[0].payMethod}");
+                      Future<bool> result =
+                          InternetConnectionChecker.instance.hasConnection;                      if (result == true && checker_Connection_Mode == true) {
+
                         //======================================//
                         try {
                           await Api.transInsertMoney(
@@ -550,10 +577,10 @@ class addTransScreenState extends State<addTransScreen> {
                               GlobalVariables.dtlCatchReceipt);
                           await SQLiteDbProvider.db
                               .reduceBalanceToDealerBalanceById(
-                                  GlobalVariables.dtlCatchReceipt[0].DealerID!,
-                                  GlobalVariables.hdrCatchReceipt[0].totValue!);
-                          GlobalVariables.hdrCatchReceipt.clear();
-                          GlobalVariables.dtlCatchReceipt.clear();
+                              GlobalVariables.dtlCatchReceipt[0].DealerID!,
+                              GlobalVariables.hdrCatchReceipt[0].totValue!);
+                          // GlobalVariables.hdrCatchReceipt.clear();
+                          // GlobalVariables.dtlCatchReceipt.clear();
                           var userID = CacheHelper.getData(key: "User_ID");
                           var agents = await SQLiteDbProvider.db.getAgent();
                           AgentModel agent = agents[0];
@@ -575,7 +602,7 @@ class addTransScreenState extends State<addTransScreen> {
                           }
                           if (GlobalVariables.dtlCatchReceipt.isEmpty) {
                             PosTblTransMoneyDtlModel dtl1 =
-                                PosTblTransMoneyDtlModel(
+                            PosTblTransMoneyDtlModel(
                               serialId: 0,
                               recId: 1,
                               AccType: 1,
@@ -607,6 +634,109 @@ class addTransScreenState extends State<addTransScreen> {
                               // ),
                             ),
                           );
+                          print('////////////////////////////////////////////////');
+                          print(
+                              "PayMethodValue==${GlobalVariables.hdrCatchReceipt[0].payMethod}");
+                          print(
+                              "PayMethodValue==${GlobalVariables.hdrCatchReceipt[0].payMethod}");  print(
+                              "PayMethodValue==${GlobalVariables.hdrCatchReceipt[0].payMethod}");
+                          print(
+                              "PayMethodValue==${GlobalVariables.dtlCatchReceipt[0].dealerName}");
+                          print(
+                              "PayMethodValue==${GlobalVariables.dtlCatchReceipt[0].InvPay}");print(
+                              "PayMethodValue==${GlobalVariables.dtlCatchReceipt[0].InvRest}");
+                          print('////////////////////////////////////////////////');
+
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) => saveInvoiceDialog(
+                              Type: 1,
+                              context: context,
+                              printEvent: () async {
+                                Navigator.push(context, MaterialPageRoute(builder: (context) {
+                                  return BluetoothScreen33();
+                                }));
+                              },
+                              whatsEvent: () async {
+                                File file = await generatePdfAndsendtowhatsappp(
+                                  DataOfDtl: GlobalVariables.dtlCatchReceipt,
+                                  DataOfHdr: GlobalVariables.hdrCatchReceipt,
+
+                                );
+                                await WhatsappShare.isInstalled(package: Package.whatsapp).then((val) async {
+                                  await WhatsappShare.shareFile(
+                                    phone: '25',
+                                    filePath: [file.path],
+                                  ).catchError((error) {});
+                                });
+                                var userID = CacheHelper.getData(key: "User_ID");
+                                var agents = await SQLiteDbProvider.db.getAgent();
+                                AgentModel agent = agents[0];
+                                var x = await SQLiteDbProvider.db.getMaxCode(11);
+                                // GlobalVariables.hdrCatchReceipt.clear();
+                                // GlobalVariables.dtlCatchReceipt.clear();
+                                PosTblTransMoneyModel hdr1 = PosTblTransMoneyModel(
+                                  serialIdSqlite: x,
+                                  payMethod: 1,
+                                  userCreate: userID,
+                                  createDate: DateTime.now().toString(),
+                                  printCount: 0,
+                                  crdAcc: 0,
+                                  cheekDate: DateTime.now().toString(),
+                                  serialID: 0,
+                                  DocDate: DateTime.now().toString(),
+                                  docCase: 0,
+                                  refNo: x.toString(),
+                                );
+                                GlobalVariables.hdrCatchReceipt.add(hdr1);
+                                PosTblTransMoneyDtlModel dtl1 = PosTblTransMoneyDtlModel(
+                                  serialId: 0,
+                                  recId: 1,
+                                  AccType: 1,
+                                  serialIdSqlite: x,
+                                  CrDbValue: 0,
+                                  AgentID: agent.agentlID,
+                                  InvType: 1,
+                                );
+                                GlobalVariables.dtlCatchReceipt.add(dtl1);
+                                Navigator.pop(context);
+                              },
+                              finishEvent: () async {
+                                var userID = CacheHelper.getData(key: "User_ID");
+                                var agents = await SQLiteDbProvider.db.getAgent();
+                                AgentModel agent = agents[0];
+                                var x = await SQLiteDbProvider.db.getMaxCode(11);
+                                // GlobalVariables.hdrCatchReceipt.clear();
+                                // GlobalVariables.dtlCatchReceipt.clear();
+                                PosTblTransMoneyModel hdr1 = PosTblTransMoneyModel(
+                                  serialIdSqlite: x,
+                                  payMethod: 1,
+                                  userCreate: userID,
+                                  createDate: DateTime.now().toString(),
+                                  printCount: 0,
+                                  crdAcc: 0,
+                                  cheekDate: DateTime.now().toString(),
+                                  serialID: 0,
+                                  DocDate: DateTime.now().toString(),
+                                  docCase: 0,
+                                  refNo: x.toString(),
+                                );
+                                GlobalVariables.hdrCatchReceipt.add(hdr1);
+                                PosTblTransMoneyDtlModel dtl1 = PosTblTransMoneyDtlModel(
+                                  serialId: 0,
+                                  recId: 1,
+                                  AccType: 1,
+                                  serialIdSqlite: x,
+                                  CrDbValue: 0,
+                                  AgentID: agent.agentlID,
+                                  InvType: 1,
+                                );
+                                GlobalVariables.dtlCatchReceipt.add(dtl1);
+                                Navigator.pop(context);
+                              },
+                              invoiceNum: GlobalVariables.hdrCatchReceipt[0].serialIdSqlite.toString(),
+                            ),
+                          );
                         } catch (e) {
                           const SnackBar(
                             content: Text('لم تتم العملية'),
@@ -627,14 +757,14 @@ class addTransScreenState extends State<addTransScreen> {
                         try {
                           int? result = await SQLiteDbProvider.db
                               .saveCatchReceipt(
-                                  hdr: GlobalVariables.hdrCatchReceipt[0],
-                                  dtl: GlobalVariables.dtlCatchReceipt[0]);
+                              hdr: GlobalVariables.hdrCatchReceipt[0],
+                              dtl: GlobalVariables.dtlCatchReceipt[0]);
                           await SQLiteDbProvider.db
                               .reduceBalanceToDealerBalanceById(
-                                  GlobalVariables.dtlCatchReceipt[0].DealerID,
-                                  GlobalVariables.hdrCatchReceipt[0].totValue!);
-                          GlobalVariables.hdrCatchReceipt.clear();
-                          GlobalVariables.dtlCatchReceipt.clear();
+                              GlobalVariables.dtlCatchReceipt[0].DealerID,
+                              GlobalVariables.hdrCatchReceipt[0].totValue!);
+                          // GlobalVariables.hdrCatchReceipt.clear();
+                          // GlobalVariables.dtlCatchReceipt.clear();
                           var userID = CacheHelper.getData(key: "User_ID");
                           var agents = await SQLiteDbProvider.db.getAgent();
                           AgentModel agent = agents[0];
@@ -656,7 +786,7 @@ class addTransScreenState extends State<addTransScreen> {
                           }
                           if (GlobalVariables.dtlCatchReceipt.isEmpty) {
                             PosTblTransMoneyDtlModel dtl1 =
-                                PosTblTransMoneyDtlModel(
+                            PosTblTransMoneyDtlModel(
                               serialId: 0,
                               recId: 1,
                               AccType: 1,
@@ -685,6 +815,109 @@ class addTransScreenState extends State<addTransScreen> {
                               //     // Code to execute.
                               //   },
                               // ),
+                            ),
+                          );
+                          print('////////////////////////////////////////////////');
+
+                          print(
+                              "PayMethodValue==${GlobalVariables.hdrCatchReceipt[0].payMethod}");
+                          print(
+                              "PayMethodValue==${GlobalVariables.hdrCatchReceipt[0].payMethod}");  print(
+                              "PayMethodValue==${GlobalVariables.hdrCatchReceipt[0].payMethod}");
+                          print(
+                              "PayMethodValue==${GlobalVariables.dtlCatchReceipt[0].dealerName}");
+                          print(
+                              "PayMethodValue==${GlobalVariables.dtlCatchReceipt[0].InvPay}");print(
+                              "PayMethodValue==${GlobalVariables.dtlCatchReceipt[0].InvRest}");
+                          print('////////////////////////////////////////////////');
+
+                          showDialog(
+                            context: context,
+                            builder: (BuildContext context) => saveInvoiceDialog(
+                              Type: 1,
+                              context: context,
+                              printEvent: () async {
+                                Navigator.push(context, MaterialPageRoute(builder: (context) {
+                                  return BluetoothScreen33();
+                                }));
+                              },
+                              whatsEvent: () async {
+                                File file = await generatePdfAndsendtowhatsappp(
+                                  DataOfDtl: GlobalVariables.dtlCatchReceipt,
+                                  DataOfHdr: GlobalVariables.hdrCatchReceipt,
+                                );
+                                await WhatsappShare.isInstalled(package: Package.whatsapp).then((val) async {
+                                  await WhatsappShare.shareFile(
+                                    phone: '25',
+                                    filePath: [file.path],
+                                  ).catchError((error) {});
+                                });
+                                var userID = CacheHelper.getData(key: "User_ID");
+                                var agents = await SQLiteDbProvider.db.getAgent();
+                                AgentModel agent = agents[0];
+                                var x = await SQLiteDbProvider.db.getMaxCode(11);
+                                // GlobalVariables.hdrCatchReceipt.clear();
+                                // GlobalVariables.dtlCatchReceipt.clear();
+                                PosTblTransMoneyModel hdr1 = PosTblTransMoneyModel(
+                                  serialIdSqlite: x,
+                                  payMethod: 1,
+                                  userCreate: userID,
+                                  createDate: DateTime.now().toString(),
+                                  printCount: 0,
+                                  crdAcc: 0,
+                                  cheekDate: DateTime.now().toString(),
+                                  serialID: 0,
+                                  DocDate: DateTime.now().toString(),
+                                  docCase: 0,
+                                  refNo: x.toString(),
+                                );
+                                GlobalVariables.hdrCatchReceipt.add(hdr1);
+                                PosTblTransMoneyDtlModel dtl1 = PosTblTransMoneyDtlModel(
+                                  serialId: 0,
+                                  recId: 1,
+                                  AccType: 1,
+                                  serialIdSqlite: x,
+                                  CrDbValue: 0,
+                                  AgentID: agent.agentlID,
+                                  InvType: 1,
+                                );
+                                GlobalVariables.dtlCatchReceipt.add(dtl1);
+                                Navigator.pop(context);
+                              },
+                              finishEvent: () async {
+                                var userID = CacheHelper.getData(key: "User_ID");
+                                var agents = await SQLiteDbProvider.db.getAgent();
+                                AgentModel agent = agents[0];
+                                var x = await SQLiteDbProvider.db.getMaxCode(11);
+                                // GlobalVariables.hdrCatchReceipt.clear();
+                                // GlobalVariables.dtlCatchReceipt.clear();
+                                PosTblTransMoneyModel hdr1 = PosTblTransMoneyModel(
+                                  serialIdSqlite: x,
+                                  payMethod: 1,
+                                  userCreate: userID,
+                                  createDate: DateTime.now().toString(),
+                                  printCount: 0,
+                                  crdAcc: 0,
+                                  cheekDate: DateTime.now().toString(),
+                                  serialID: 0,
+                                  DocDate: DateTime.now().toString(),
+                                  docCase: 0,
+                                  refNo: x.toString(),
+                                );
+                                GlobalVariables.hdrCatchReceipt.add(hdr1);
+                                PosTblTransMoneyDtlModel dtl1 = PosTblTransMoneyDtlModel(
+                                  serialId: 0,
+                                  recId: 1,
+                                  AccType: 1,
+                                  serialIdSqlite: x,
+                                  CrDbValue: 0,
+                                  AgentID: agent.agentlID,
+                                  InvType: 1,
+                                );
+                                GlobalVariables.dtlCatchReceipt.add(dtl1);
+                                Navigator.pop(context);
+                              },
+                              invoiceNum: GlobalVariables.hdrCatchReceipt[0].serialIdSqlite.toString(),
                             ),
                           );
 
