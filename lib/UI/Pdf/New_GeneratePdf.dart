@@ -346,6 +346,21 @@ Future<File> generatePdfAndsendtowhatsapp(
                   ),
                 ],
               ),
+                 SizedBox(height: 5),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+
+                  Expanded(
+                    child: Text(
+                      " الرقم الضريبي للعميل :   ${dealerdata[0].taxCard}",
+                      textDirection: TextDirection.rtl,
+                      style:
+                      TextStyle(fontSize: 7, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ],
+              ),
               SizedBox(
                 height: 5,
               ),
