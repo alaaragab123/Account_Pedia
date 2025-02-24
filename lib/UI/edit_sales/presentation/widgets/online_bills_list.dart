@@ -97,7 +97,8 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                       elevation: 4,
                       child: ListTile(
                         onTap: () async {
-                          GlobalVariables.hdr = billsList;
+                          GlobalVariables.hdr = [bill];
+                          print(bill);
 
                           if(state is GetOfflineBills){
                             GlobalVariables.dtl =await SQLiteDbProvider.db
