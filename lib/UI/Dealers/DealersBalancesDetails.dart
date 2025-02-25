@@ -10,6 +10,8 @@ import 'package:pediaPOS/core/utils/network/sqlite.dart';
 import 'package:pediaPOS/helpers/Custom_Button.dart';
 import 'package:provider/provider.dart';
 
+import '../../Data/Models/DealersData_model.dart';
+
 class dealersBalances extends StatefulWidget {
   const dealersBalances({super.key});
 
@@ -24,11 +26,16 @@ class _dealersBalancesState extends State<dealersBalances> {
   var controlerDealerAddress = TextEditingController();
 
   var controlerDealerBalance = TextEditingController();
+  var controlerCreditLimit = TextEditingController();
+  var controlerAllowCredit = TextEditingController();
+  var controlerCreditPeriod = TextEditingController();
+  var controlerCreditDays = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     init();
+
   }
 
   init() async {
@@ -51,7 +58,22 @@ class _dealersBalancesState extends State<dealersBalances> {
     //  var v=  SQLiteDbProvider.db.getBoxCashValue();
     // print('v ====${v.toString()}');
   }
-
+  Widget buildTableCell(String text, {bool isHeader = false}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 3),
+      alignment: Alignment.center,
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontSize: 14,
+          fontFamily: "alex",
+          fontWeight: isHeader ? FontWeight.bold : FontWeight.w300,
+          color: isHeader ? Colors.white : Colors.black,
+        ),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -147,6 +169,8 @@ class _dealersBalancesState extends State<dealersBalances> {
                            final user =
                           Provider.of<UserProvider>(context, listen: false);
                                  await user.getUserprofile();
+                           List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
+                               .getDealerById(dealer.dealerID.toString());
 
                               await SQLiteDbProvider.db
                                   .editDealersBalanceByIdFromServer(
@@ -164,8 +188,16 @@ class _dealersBalancesState extends State<dealersBalances> {
                                     model[0].balance.toString();
                                 controlerDealerMobile.text = model[0].mobile;
                                 controlerDealerAddress.text = model[0].address;
+                                controlerCreditLimit.text = dealerData[0].creditLimit.toString();
+                                controlerAllowCredit.text = dealerData[0].allowCredit.toString();
+                                controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
+                                controlerCreditDays.text = dealerData[0].creditDays.toString();
+
                               });
                             } else {
+                              List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
+                                  .getDealerById(dealer.dealerID.toString());
+
                               List<DealersBalanceModel> model =
                                   await SQLiteDbProvider.db
                                       .getDealersBalanceByDealerId(
@@ -176,6 +208,10 @@ class _dealersBalancesState extends State<dealersBalances> {
                                     model[0].balance.toString();
                                 controlerDealerMobile.text = model[0].mobile;
                                 controlerDealerAddress.text = model[0].address;
+                                controlerCreditLimit.text = dealerData[0].creditLimit.toString();
+                                controlerAllowCredit.text = dealerData[0].allowCredit.toString();
+                                controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
+                                controlerCreditDays.text = dealerData[0].creditDays.toString();
                               });
                             }
 
@@ -193,33 +229,49 @@ class _dealersBalancesState extends State<dealersBalances> {
                   height: 20,
                 ),
 
-                Table(
-                  textDirection: TextDirection.rtl,
-                  children: [
-                    TableRow(
-                        decoration: const BoxDecoration(
-                            color: Color(0xff5D8AA8),
-                            border: Border.symmetric(horizontal: BorderSide(color: Color(0xff5D8AA8),width: 0.5))
-                        ),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width * 2.2, // زيادة العرض للتمرير
+                    child: Table(
+                      textDirection: TextDirection.rtl,
+                      border: TableBorder.all(color: Colors.grey), // لإظهار الحدود بين الخانات
                       children: [
-                        Container(width: MediaQuery.of(context).size.width * 0.25,padding: EdgeInsets.only(top: 10,bottom: 10),child: Text('اسم العميل',textAlign: TextAlign.center,style: TextStyle(fontSize: 14,fontFamily: "alex",fontWeight: FontWeight.w300,color: Colors.white),),),
-                        Container(width: MediaQuery.of(context).size.width * 0.25,padding: EdgeInsets.only(top: 10,bottom: 10),child: Text('رقم الهاتف',textAlign: TextAlign.center,style: TextStyle(fontSize: 14,fontFamily: "alex",fontWeight: FontWeight.w300,color: Colors.white),),),
-                        Container(width: MediaQuery.of(context).size.width * 0.25,padding: EdgeInsets.only(top: 10,bottom: 10),child: Text('العنوان',textAlign: TextAlign.center,style: TextStyle(fontSize: 14,fontFamily: "alex",fontWeight: FontWeight.w300,color: Colors.white),),),
-                        Container(width: MediaQuery.of(context).size.width * 0.25,padding: EdgeInsets.only(top: 10,bottom: 10),child: Text('رصيد العميل',textAlign: TextAlign.center,style: TextStyle(fontSize: 14,fontFamily: "alex",fontWeight: FontWeight.w300,color: Colors.white),),),
-
-                      ]
+                        TableRow(
+                          decoration: const BoxDecoration(
+                            color: Color(0xff5D8AA8),
+                            border: Border.symmetric(
+                              horizontal: BorderSide(color: Color(0xff5D8AA8), width: 0.5),
+                            ),
+                          ),
+                          children: [
+                            buildTableCell('اسم العميل', isHeader: true),
+                            buildTableCell('رقم الهاتف', isHeader: true),
+                            buildTableCell('العنوان', isHeader: true),
+                            buildTableCell('رصيد العميل', isHeader: true),
+                            buildTableCell('حد الائتمان', isHeader: true),
+                            buildTableCell('السماح بالتعامل الأجل', isHeader: true),
+                            buildTableCell('حد أقصى للتأخير', isHeader: true),
+                            buildTableCell('عدد الأيام الأجل', isHeader: true),
+                          ],
+                        ),
+                        TableRow(
+                          children: [
+                            buildTableCell(controlerDealerName.text),
+                            buildTableCell(controlerDealerMobile.text),
+                            buildTableCell(controlerDealerAddress.text),
+                            buildTableCell(controlerDealerBalance.text),
+                            buildTableCell(controlerCreditLimit.text),
+                            buildTableCell(controlerAllowCredit.text),
+                            buildTableCell(controlerCreditPeriod.text),
+                            buildTableCell(controlerCreditDays.text),
+                          ],
+                        ),
+                      ],
                     ),
-                    TableRow(
-                        children: [
-                          Container(width: MediaQuery.of(context).size.width * 0.25,padding: EdgeInsets.only(top: 10,bottom: 10),child: Text('${controlerDealerName.text}',textAlign: TextAlign.center,style: TextStyle(fontSize: 14,fontFamily: "alex",fontWeight: FontWeight.w300),),),
-                          Container(width: MediaQuery.of(context).size.width * 0.25,padding: EdgeInsets.only(top: 10,bottom: 10),child: Text('${controlerDealerMobile.text}',textAlign: TextAlign.center,style: TextStyle(fontSize: 14,fontFamily: "alex",fontWeight: FontWeight.w300),),),
-                          Container(width: MediaQuery.of(context).size.width * 0.25,padding: EdgeInsets.only(top: 10,bottom: 10),child: Text('${controlerDealerAddress.text}',textAlign: TextAlign.center,style: TextStyle(fontSize: 14,fontFamily: "alex",fontWeight: FontWeight.w300),),),
-                          Container(width: MediaQuery.of(context).size.width * 0.25,padding: EdgeInsets.only(top: 10,bottom: 10),child: Text('${controlerDealerBalance.text}',textAlign: TextAlign.center,style: TextStyle(fontSize: 14,fontFamily: "alex",fontWeight: FontWeight.w300),),),
-
-                        ]
-                    )
-                  ],
+                  ),
                 ),
+
 
 
               ]),
