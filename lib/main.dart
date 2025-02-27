@@ -65,7 +65,7 @@ class MyApp extends StatelessWidget {
             title: 'Account Pedia POS',
             theme: ThemeData(primarySwatch: Colors.blue, fontFamily: "alex"),
             // home: const login(),
-            home: SplashScreen1(),
+            home: SplashScreen(),
             onGenerateRoute: RouteGenerator.generateRoute,
           )),
     );

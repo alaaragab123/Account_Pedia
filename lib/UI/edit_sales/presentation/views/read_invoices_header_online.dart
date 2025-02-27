@@ -113,7 +113,7 @@ class SalesDataOnlineState extends State<SalesDataOnline> {
                               context.read<EditSalesCubit>().selectedDate,
                         );
                   } else {
-                    context.read<EditSalesCubit>().fetchOfflineBillsWithSearch();
+                    context.read<EditSalesCubit>().getOfflineBillsWithSearch();
                   }
                 })
           ],

@@ -10,14 +10,16 @@ import 'UI/Auth/login.dart';
 import 'UI/homeNew.dart';
 import 'core/utils/network/cache_helper.dart';
 
-class SplashScreen1 extends StatefulWidget {
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+
   @override
   State<StatefulWidget> createState() {
     return SplashScreenState1();
   }
 }
 
-class SplashScreenState1 extends State<SplashScreen1> {
+class SplashScreenState1 extends State<SplashScreen> {
   Future<void> switchFirstPage(context) async {
     String? conn = await CacheHelper.getData(key: "Conn_str");
     if (conn == null) {
@@ -46,17 +48,11 @@ class SplashScreenState1 extends State<SplashScreen1> {
   @override
   void initState() {
     super.initState();
-    _navigateToHome();
-    switchFirstPage(context);
-  }
-
-  // إضافة تأخير لعرض الشاشة لبعض الوقت قبل الانتقال
-  _navigateToHome() async {
-    await Future.delayed(Duration(seconds: 3));
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (context) => ConnectionScreen()),
-    );
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        switchFirstPage(context);
+      }
+    });
   }
 
   @override
@@ -97,16 +93,6 @@ class SplashScreenState1 extends State<SplashScreen1> {
               ],
             )),
       ),
-    );
-  }
-}
-
-class HomePage1 extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text("Home Page")),
-      body: Center(child: Text("Welcome to the Sales App")),
     );
   }
 }
