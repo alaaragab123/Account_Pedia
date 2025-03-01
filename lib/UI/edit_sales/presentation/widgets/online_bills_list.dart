@@ -74,8 +74,9 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
               return Expanded(
                 child: Center(
                   child: Text(
-                    "لا توجد فواتير متاحة",
-                    style: TextStyle(color: Colors.black, fontSize: 16),
+                    textAlign: TextAlign.center,
+                    "لا يوجد فواتير متاحة\nابحث مره اخرى",
+                    style: TextStyle(color: Colors.black, fontSize: 20),
                   ),
                 ),
               );

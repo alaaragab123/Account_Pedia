@@ -12,7 +12,8 @@ class CustomFormTextField extends StatelessWidget {
       this.onSubmit,
       this.ValidText,
       this.obscureText = false,
-      this.controller});
+      this.controller,
+      this.focusNode});
   Function(String)? onChanged;
     Function(String)? onSubmit;
 
@@ -23,11 +24,13 @@ class CustomFormTextField extends StatelessWidget {
   String? LabelText;
   String? ValidText;
   TextInputType? KeypordType = TextInputType.text;
+  FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      focusNode:  focusNode,
       obscureText: obscureText!,
       keyboardType: KeypordType,
       textDirection: textdirection,

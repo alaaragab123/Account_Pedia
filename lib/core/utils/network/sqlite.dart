@@ -32,6 +32,7 @@ import 'package:pediaPOS/core/utils/network/serviceshandler.dart';
 import 'package:pediaPOS/core/utils/network/sqlite_script.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
+import '../../../Globals/GlobalVariables.dart';
 import 'cache_helper.dart';
 
 class SQLiteDbProvider extends ChangeNotifier {
@@ -857,6 +858,7 @@ class SQLiteDbProvider extends ChangeNotifier {
    inner JOIN SC_TblItem_Units as u2 on SC_TblItems.ItemID = u2.ItemId AND SC_TblItems.DevStockUnit = u2.UnitId
     WHERE     (SC_TblItems.ItemID = $itemID) and SC_TblItemStocks.CurrentStock > 0
     Order by PriceOrder asc""");
+    print('abc -> $results');
     return results.map((e) => FillSearchModel.fromJson(e)).toList();
   }
 
@@ -895,6 +897,38 @@ class SQLiteDbProvider extends ChangeNotifier {
     final db = await database;
     final id = await db?.insert('Pos_TblSales', hdr.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace);
+    for (var i = 0; i < dtl.length; i++) {
+      await db?.insert('Pos_TblSalesDtl', dtl[i].toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace);
+    }
+    return id;
+  }
+
+  Future<bool> checkSerialIdExists(int serialIdSqlite) async {
+    final db = await database;
+
+    final result = await db?.rawQuery(
+        'SELECT COUNT(*) as count FROM Pos_TblSales WHERE serialIdSqlite = ?',
+        [serialIdSqlite]);
+
+    int count = Sqflite.firstIntValue(result!) ?? 0;
+    return count > 0;
+  }
+
+
+  Future<int?> updateSalesInv(
+      {required PosTblSalesModel hdr,
+        required List<PosTblSalesDtlModel> dtl}) async {
+    final db = await database;
+    final id = await db?.update('Pos_TblSales', hdr.toMap(),
+        where: 'serialIdSqlite =${hdr.serialIdSqlite}',
+        conflictAlgorithm: ConflictAlgorithm.replace);
+
+    final List<PosTblSalesDtlModel> dtlData = await getDtlDataById(serialIdSqlite: id!);
+    await SQLiteDbProvider.db
+        .updateListProductsAdd(
+        dtlData);
+     db?.delete('Pos_TblSalesDtl',where: 'serialIdSqlite=${hdr.serialIdSqlite}');
     for (var i = 0; i < dtl.length; i++) {
       await db?.insert('Pos_TblSalesDtl', dtl[i].toMap(),
           conflictAlgorithm: ConflictAlgorithm.replace);
@@ -983,6 +1017,7 @@ print(results);
         await db!.rawQuery('SELECT * FROM Pos_Prices');
     return results.map((e) => PosPricesModel.fromJson(e)).toList();
   }
+
 
   Future<List<PosTblSalesDtlModel>> getDtlData({required}) async {
     final db = await database;
@@ -1098,10 +1133,42 @@ print(results);
     }
   }
 
+Future<void> _updateProductAddQuantity(
+int itemId, int branchId, num quantitySold) async {
+final db = await database;
+
+// Get the current quantity
+List<Map<String, dynamic>> result = await db!.query(
+'SC_TblItemStocks',
+columns: ['CurrentStock'],
+where: 'ItemID = ? AND BranshId = ?',
+whereArgs: [itemId, branchId],
+);
+
+if (result.isNotEmpty) {
+num currentQuantity = result.first['CurrentStock'];
+num newQuantity = currentQuantity + quantitySold;
+
+// Update the quantity in the database
+await db.update(
+'SC_TblItemStocks',
+{'CurrentStock': newQuantity},
+where: 'ItemID = ? AND BranshId = ?',
+whereArgs: [itemId, branchId],
+);
+}
+}
+
   Future<void> updateListProducts(
       List<PosTblSalesDtlModel> soldProducts) async {
     for (PosTblSalesDtlModel product in soldProducts) {
       await _updateProductQuantity(product.itemId, product.branchIdDtl,
+          (product.quantity * product.convParm));
+    }
+  }  Future<void> updateListProductsAdd(
+      List<PosTblSalesDtlModel> soldProducts) async {
+    for (PosTblSalesDtlModel product in soldProducts) {
+      await _updateProductAddQuantity(product.itemId, product.branchIdDtl,
           (product.quantity * product.convParm));
     }
   }

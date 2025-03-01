@@ -1,13 +1,16 @@
-// ignore_for_file: file_names, camel_case_types, use_super_parameters, non_constant_identifier_names, unused_local_variable, avoid_print, use_build_context_synchronously, unnecessary_brace_in_string_interps
 
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pediaPOS/Data/Models/agent_model.dart';
 import 'package:pediaPOS/core/utils/network/sqlite.dart';
 
 import 'package:pediaPOS/helpers/Custom_Button.dart';
-import 'package:pediaPOS/helpers/Custom_TextFormField.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
+
+
+import 'maps_card_add_new_dealer.dart';
+import 'view_models/get_location/get_location_cubit.dart';
+import 'view_models/get_location/get_location_state.dart';
 
 class addDealerScreen extends StatefulWidget {
   const addDealerScreen({
@@ -58,7 +61,11 @@ class addDealerScreenState extends State<addDealerScreen> {
           style: TextStyle(fontSize: 15.5,color: Colors.white,fontWeight: FontWeight.w500,fontFamily: "alex"),
         ),
       ),
-      body: Form(
+      body: BlocProvider(
+        create: (context) => GetLocationCubit()..getCurrentLocation(context),
+        child: BlocBuilder<GetLocationCubit, GetLocationState>(
+  builder: (context, state) {
+    return Form(
         key: formKey,
         child: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
@@ -197,6 +204,7 @@ class addDealerScreenState extends State<addDealerScreen> {
                 const SizedBox(
                   height: 20,
                 ),
+                MapsCardAddNewAddress(),
                 CustomButon(
                   Height: 47,
                   text: " حفظ ",
@@ -285,7 +293,10 @@ class addDealerScreenState extends State<addDealerScreen> {
             ),
           ),
         ),
-      ),
+      );
+  },
+),
+),
     );
   }
 }

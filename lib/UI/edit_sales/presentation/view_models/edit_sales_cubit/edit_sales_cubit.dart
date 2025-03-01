@@ -65,6 +65,11 @@ class EditSalesCubit extends Cubit<EditSalesState> {
     });
   }
 
+  void clearBillsList() {
+    emit(GetOnlineBillsSuccess(onlineBillsList: []));
+    emit(GetOfflineBills(offlineBillsList: []));
+  }
+
   void getStores() async {
     emit(GetStoresLoading());
     var result = await editSalesRepo.getStores();
@@ -91,7 +96,7 @@ class EditSalesCubit extends Cubit<EditSalesState> {
     });
   }
 
-  Future<void> fetchOfflineBillsWithSearch() async {
+  Future<void> getOfflineBillsWithSearch() async {
     final bills = await SQLiteDbProvider().getOfflineBills(
       dealerId: dealerId,
       dealerIDSqlite: dealerIdSqlLite,
