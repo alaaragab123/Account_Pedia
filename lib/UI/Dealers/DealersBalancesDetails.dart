@@ -74,6 +74,8 @@ class _dealersBalancesState extends State<dealersBalances> {
       ),
     );
   }
+  var Allow = "";
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -164,6 +166,7 @@ class _dealersBalancesState extends State<dealersBalances> {
                           );
                         },
                         onSelected: (dealer) async {
+
                             if (CacheHelper.getData(key: "ConnectionMode") ==
                                 true) {
                            final user =
@@ -171,6 +174,12 @@ class _dealersBalancesState extends State<dealersBalances> {
                                  await user.getUserprofile();
                            List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
                                .getDealerById(dealer.dealerID.toString());
+                           if(dealerData[0].allowCredit == true){
+                             Allow = "نعم";
+                           }
+                           else{
+                             Allow = "لا";
+                           }
 
                               await SQLiteDbProvider.db
                                   .editDealersBalanceByIdFromServer(
@@ -188,7 +197,7 @@ class _dealersBalancesState extends State<dealersBalances> {
                                     model[0].balance.toString();
                                 controlerDealerMobile.text = model[0].mobile;
                                 controlerDealerAddress.text = model[0].address;
-                                controlerCreditLimit.text = dealerData[0].creditLimit.toString();
+                                controlerCreditLimit.text = model[0].creditLimit.toString();
                                 controlerAllowCredit.text = dealerData[0].allowCredit.toString();
                                 controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
                                 controlerCreditDays.text = dealerData[0].creditDays.toString();
@@ -197,6 +206,12 @@ class _dealersBalancesState extends State<dealersBalances> {
                             } else {
                               List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
                                   .getDealerById(dealer.dealerID.toString());
+                              if(dealerData[0].allowCredit == true){
+                                Allow = "نعم";
+                              }
+                              else{
+                                Allow = "لا";
+                              }
 
                               List<DealersBalanceModel> model =
                                   await SQLiteDbProvider.db
@@ -208,7 +223,7 @@ class _dealersBalancesState extends State<dealersBalances> {
                                     model[0].balance.toString();
                                 controlerDealerMobile.text = model[0].mobile;
                                 controlerDealerAddress.text = model[0].address;
-                                controlerCreditLimit.text = dealerData[0].creditLimit.toString();
+                                controlerCreditLimit.text = model[0].creditLimit.toString();
                                 controlerAllowCredit.text = dealerData[0].allowCredit.toString();
                                 controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
                                 controlerCreditDays.text = dealerData[0].creditDays.toString();
@@ -262,7 +277,7 @@ class _dealersBalancesState extends State<dealersBalances> {
                             buildTableCell(controlerDealerAddress.text),
                             buildTableCell(controlerDealerBalance.text),
                             buildTableCell(controlerCreditLimit.text),
-                            buildTableCell(controlerAllowCredit.text),
+                            buildTableCell(Allow),
                             buildTableCell(controlerCreditPeriod.text),
                             buildTableCell(controlerCreditDays.text),
                           ],
