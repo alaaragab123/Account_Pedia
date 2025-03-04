@@ -17,6 +17,7 @@ import 'package:pediaPOS/Data/Models/SQLiteModels/pos_prices_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitemprices_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitemstocks_model.dart';
 import 'package:pediaPOS/Data/Models/dealersBalance_model.dart';
+import 'package:pediaPOS/UI/Sales/return_invoice_bluetoth.dart';
 
 // import 'package:path_provider/path_provider.dart';
 // import 'package:pediaPOS/UI/Invoice_Design_Model/InvoiceDesign.dart';
@@ -104,7 +105,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
     agent = agents[0];
     print(agent.toString());
     var x = await SQLiteDbProvider.db.getMaxCode(4);
-    if (GlobalVariables.hdr.isEmpty) {
+    if (GlobalVariables.hdrReturn.isEmpty) {
       PosTblSalesModel hdr1 = PosTblSalesModel(
           serialIdSqlite: x,
           agentId: agent.agentlID,
@@ -213,8 +214,8 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
             GlobalVariables.hdrReturn.isEmpty ||
                 (GlobalVariables.hdrReturn.isNotEmpty &&
                     GlobalVariables.hdrReturn[0].serialID == 0)
-                ? "المبيعات"
-                : "تعديل فاتورة مبيعات رقم ${GlobalVariables.hdrReturn[0]
+                ? "مرتجع المبيعات"
+                : "مرتجع مبيعات رقم ${GlobalVariables.hdrReturn[0]
                 .serialUser}",
             style: TextStyle(
               fontSize: 15,
@@ -1124,7 +1125,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                     children: <Widget>[
 
                                       const Text(
-                                        ' بطاقة',
+                                        'اجل',
                                         style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,fontFamily: "alex"),
@@ -1150,7 +1151,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                         ),
                                       ),
                                       const Text(
-                                        'أجل',
+                                        'بطاقة',
                                         style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,fontFamily: "alex"),
@@ -1762,7 +1763,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                         } else {
                                           dealerNum = await SQLiteDbProvider.db
                                               .getDealerById(GlobalVariables
-                                              .hdr[0].dealerId
+                                              .hdrReturn[0].dealerId
                                               .toString());
                                         }
                                         setState(() async {
@@ -1778,7 +1779,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                                           MaterialPageRoute(
                                                               builder: (
                                                                   context) {
-                                                                return BluetoothScreen3();
+                                                                return BluetoothScreen3333();
                                                               }));
                                                       //       AppNavigator.navigateTo(context, BluetoothScreen3());
                                                       //   await generatePdfAndprint(
@@ -2008,7 +2009,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                                 Navigator.push(context,
                                                     MaterialPageRoute(
                                                         builder: (context) {
-                                                          return BluetoothScreen3();
+                                                          return BluetoothScreen3333();
                                                         }));
 
                                                 //  AppNavigator.navigateTo(context, PrintPage());
@@ -2045,9 +2046,9 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                                 File file =
                                                 await generatePdfAndsendtowhatsapp(
                                                   DataOfDtl: GlobalVariables
-                                                      .dtl,
+                                                      .dtlReturn,
                                                   DataOfHdr: GlobalVariables
-                                                      .hdr,
+                                                      .hdrReturn,
                                                 );
                                                 print(" File Name : ${file
                                                     .path}");
@@ -2065,7 +2066,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                                   });
                                                 });
                                                 var userID = GlobalVariables
-                                                    .hdr[0].userCreate;
+                                                    .hdrReturn[0].userCreate;
                                                 var agent =
                                                     GlobalVariables.hdrReturn[0]
                                                         .agentId;
@@ -2096,7 +2097,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                               },
                                               finishEvent: () async {
                                                 var userID = GlobalVariables
-                                                    .hdr[0].userCreate;
+                                                    .hdrReturn[0].userCreate;
                                                 var agent =
                                                     GlobalVariables.hdrReturn[0]
                                                         .agentId;
@@ -3035,6 +3036,6 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
     GlobalVariables.hdrReturn[0].tafqeet = tafqit.tafqitNumberWithParts(
         listOfNumberAndParts: [x, y],
         tafqitUnitCode: TafqitUnitCode.egyptianPound)!;
-    
+
   }
 }

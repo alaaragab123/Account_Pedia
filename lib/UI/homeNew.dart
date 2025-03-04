@@ -12,6 +12,7 @@ import 'package:pediaPOS/Data/Provider/home_provider.dart';
 import 'package:pediaPOS/Data/Provider/user_provider.dart';
 import 'package:pediaPOS/Data/components/navigator.dart';
 import 'package:pediaPOS/UI/Dealers/DealersPage.dart';
+import 'package:pediaPOS/UI/Sales/return_invoice.dart';
 import 'package:pediaPOS/UI/TransMoney/addExpense.dart';
 import 'package:pediaPOS/UI/TransMoney/addTrans.dart';
 import 'package:pediaPOS/UI/TransMoney/boxBalance.dart';
@@ -1089,48 +1090,48 @@ if (_data[0]["prmPrintSales"] == "1") {
               AppNavigator.navigateTo(context, const addExpenseScreen());
               break;
             case 4:
-              AwesomeDialog(
-                context: context,
-                width: double.infinity,
-                dialogType: DialogType.error,
-                animType: AnimType.rightSlide,
-                btnCancelColor: const Color(0xffBF4F51),
-                btnOkColor: const Color(0xff5D8AA8),
-                body: Padding(
-                  padding: EdgeInsets.only(top: 25, bottom: 5),
-                  child: Text(
-                    'عملينا العزيز هذا القسم في حالة التطوير',
-                    style: TextStyle(
-                        fontSize: 14.5,
-                        fontFamily: "alex",
-                        color: Color.fromARGB(255, 83, 82, 82)),
-                  ),
-                ),
-                title: '',
-                btnOk: TextButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                  },
-                  style: TextButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(5)),
-                    foregroundColor: Colors.white,
-                    padding: EdgeInsets.symmetric(
-                        vertical: 8, horizontal: 16), // حجم أصغر
-                    backgroundColor: Color(0xffBF4F51), // لون النص
-                  ),
-                  child: Text(
-                    "OK",
-                    style: TextStyle(
-                        fontSize: 14.5,
-                        fontFamily: "alex",
-                        fontWeight: FontWeight.w500), // حجم خط أصغر
-                  ),
-                ),
-                desc: '',
-                btnOkOnPress: () {},
-              ).show();
-              // AppNavigator.navigateTo(context, SalesDataScreen());
+              // AwesomeDialog(
+              //   context: context,
+              //   width: double.infinity,
+              //   dialogType: DialogType.error,
+              //   animType: AnimType.rightSlide,
+              //   btnCancelColor: const Color(0xffBF4F51),
+              //   btnOkColor: const Color(0xff5D8AA8),
+              //   body: Padding(
+              //     padding: EdgeInsets.only(top: 25, bottom: 5),
+              //     child: Text(
+              //       'عملينا العزيز هذا القسم في حالة التطوير',
+              //       style: TextStyle(
+              //           fontSize: 14.5,
+              //           fontFamily: "alex",
+              //           color: Color.fromARGB(255, 83, 82, 82)),
+              //     ),
+              //   ),
+              //   title: '',
+              //   btnOk: TextButton(
+              //     onPressed: () {
+              //       Navigator.of(context).pop();
+              //     },
+              //     style: TextButton.styleFrom(
+              //       shape: RoundedRectangleBorder(
+              //           borderRadius: BorderRadius.circular(5)),
+              //       foregroundColor: Colors.white,
+              //       padding: EdgeInsets.symmetric(
+              //           vertical: 8, horizontal: 16), // حجم أصغر
+              //       backgroundColor: Color(0xffBF4F51), // لون النص
+              //     ),
+              //     child: Text(
+              //       "OK",
+              //       style: TextStyle(
+              //           fontSize: 14.5,
+              //           fontFamily: "alex",
+              //           fontWeight: FontWeight.w500), // حجم خط أصغر
+              //     ),
+              //   ),
+              //   desc: '',
+              //   btnOkOnPress: () {},
+              // ).show();
+              AppNavigator.navigateTo(context, ReturnInvoiceScreen());
               break;
             case 5:
               /*AwesomeDialog(

@@ -9,6 +9,8 @@ import '../Data/Models/SQLiteModels/pos_tblsales_model.dart';
 class GlobalVariables {
   static List<PosTblSalesDtlModel> dtl = [];
   static List<PosTblSalesModel> hdr = [];
+  static List<PosTblSalesDtlModel> dtlReturn = [];
+  static List<PosTblSalesModel> hdrReturn = [];
   static List<PosTblSalesDtlModel> dtlPriceOrder = [];
   static List<PosTblSalesModel> hdrPriceOrder = [];
   static List<PosTblTransMoneyDtlModel> dtlCatchReceipt = [];
