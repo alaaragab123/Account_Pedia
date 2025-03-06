@@ -864,7 +864,7 @@ class SQLiteDbProvider extends ChangeNotifier {
 
   Future<int> getMaxCode( int docType ) async {
     final db = await database;
-    if (docType == 2 || docType ==18){
+    if (docType == 2 || docType ==18 || docType ==4) {
         List<Map<String, dynamic>> result = await db!
         .rawQuery("select * from Pos_TblSales where docType = $docType   order by serialIdSqlite desc;");
     if (result.isEmpty) {

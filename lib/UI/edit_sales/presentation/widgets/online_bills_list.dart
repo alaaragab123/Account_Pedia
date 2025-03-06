@@ -5,6 +5,7 @@ import 'package:lottie/lottie.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/pos_tblsales_dtl_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/pos_tblsales_model.dart';
 import 'package:pediaPOS/UI/Sales/addInvoice.dart';
+import 'package:pediaPOS/UI/Sales/return_invoice.dart';
 import 'package:pediaPOS/UI/edit_sales/presentation/view_models/edit_sales_cubit/edit_sales_cubit.dart';
 import 'package:pediaPOS/UI/edit_sales/presentation/views/bill_details_view.dart';
 import 'package:pediaPOS/core/utils/network/cache_helper.dart';
@@ -20,6 +21,8 @@ class OnlineBillsList extends StatefulWidget {
 }
 
 class _OnlineBillsListState extends State<OnlineBillsList> {
+  bool isReturnMode = false;
+
   @override
   void initState() {
     super.initState();
@@ -28,15 +31,27 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<EditSalesCubit, EditSalesState>(
-      listener: (context, state) {
-        if (state is GetBillDetailsSuccess) {
-          GlobalVariables.dtl = state.onlineBillDetailsList;
-          if (CacheHelper.getData(key: 'prmEditSales') == true) {
-            Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => AddInvoiceScreen()));
+        listener: (context, state) {
+          if (state is GetBillDetailsSuccess) {
+            if (isReturnMode) {
+              GlobalVariables.dtlReturn = state.onlineBillDetailsList;
+              isReturnMode = false;
+              if (CacheHelper.getData(key: 'prmAddReturnSales') == true) {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => ReturnInvoiceScreen()),
+              );
+            }
+            } else {
+              GlobalVariables.dtl = state.onlineBillDetailsList;
+              if (CacheHelper.getData(key: 'prmEditSales') == true) {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => AddInvoiceScreen()),
+              );
+            }
+            }
           }
-        }
-      },
+        },
+
       builder: (context, state) {
         return BlocBuilder<EditSalesCubit, EditSalesState>(
           buildWhen: (previous, current) =>
@@ -116,6 +131,28 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
 
 
                         },
+                          trailing: IconButton(
+                            icon: Icon(Icons.backspace_outlined, color: Colors.white),
+                            onPressed: () async {
+                              GlobalVariables.hdrReturn = [bill];
+                              print(bill);
+
+                              if (state is GetOfflineBills) {
+                                GlobalVariables.dtlReturn = await SQLiteDbProvider.db
+                                    .getDtlDataById(serialIdSqlite: bill.serialIdSqlite);
+                                print(GlobalVariables.dtlReturn);
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(builder: (context) => ReturnInvoiceScreen()),
+                                );
+                              } else {
+                                isReturnMode = true;
+                                context.read<EditSalesCubit>().getOnlineBillsDetails(
+                                  billId: bill.serialID!,
+                                );
+                              }
+                            },
+                          ),
+
                         leading:
                         CacheHelper.getData(key: 'prmDeleteSales') == true
                             ? BlocListener<EditSalesCubit, EditSalesState>(

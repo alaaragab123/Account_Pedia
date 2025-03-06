@@ -268,7 +268,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                           serialIdSqlite: x,
                           agentId: agent,
                           payKind: 1,
-
+                          docType: 4,
                           userCreate: userID,
                           createDate: DateTime.now().toString(),
                           printCount: 0,
@@ -1734,19 +1734,21 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
 
                                     try {
                                       var response;
-                                      if (GlobalVariables.hdrReturn[0].serialID ==
-                                          0) {
-                                        print('salesInsert');
+
+// إجبار docType على أن يكون 4 دائمًا
+                                      GlobalVariables.hdrReturn[0].docType = 4;
+
+                                      if (GlobalVariables.hdrReturn[0].serialID == 0) {
+                                        print('salesInsert ${GlobalVariables.hdrReturn[0].docType}');
+                                        response = await Api.salesInsert(
+                                            GlobalVariables.hdrReturn, GlobalVariables.dtlReturn);
+                                      } else {
+                                        print('salesUpdate ${GlobalVariables.hdrReturn[0].docType}');
                                         response = await Api.salesInsert(
                                             GlobalVariables.hdrReturn,
-                                            GlobalVariables.dtlReturn);
-                                      } else {
-                                        print('salesUpdate');
-
-                                        response = await Api.salesUpdate(
-                                            GlobalVariables.hdrReturn,
-                                            GlobalVariables.dtlReturn);
+                                            GlobalVariables.dtlReturn);;
                                       }
+
                                       if (response[0]["Result"] == "O.K") {
                                         await SQLiteDbProvider.db
                                             .returnupdateListProducts(

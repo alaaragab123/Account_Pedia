@@ -60,9 +60,9 @@ class Drop extends State<DropDownt1> {
             });
 
             if (value == 'الفواتير الاونلاين') {
-              Navigator.of(context).push(MaterialPageRoute(builder: (context){
-                return SalesScreen();
-              }));
+              // Navigator.of(context).push(MaterialPageRoute(builder: (context){
+              //   return SalesScreen();
+              // }));
             } else if (value == 'الفواتير الاوفلاين') {
               Navigator.of(context).push(MaterialPageRoute(builder: (context){
                 return SalesDataScreen();

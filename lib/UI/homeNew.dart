@@ -123,23 +123,30 @@ class HomeNewScreenState extends State<HomeNewScreen> {
       }
 
       if (_data[0]["prmDeleteSales"] == "1") {
-       CacheHelper.saveData(key: 'prmDeleteSales', value: true);
-      }else{
+        CacheHelper.saveData(key: 'prmDeleteSales', value: true);
+      } else {
         CacheHelper.saveData(key: 'prmDeleteSales', value: false);
+      }
+
+      if (_data[0]["prmAddReturnSales"] == "1") {
+        CacheHelper.saveData(key: 'prmAddReturnSales', value: true);
+
+      }else{
+        CacheHelper.saveData(key: 'prmAddReturnSales', value: false);
 
       }
+
+
       if (_data[0]["prmEditSales"] == "1") {
-       CacheHelper.saveData(key: 'prmEditSales', value: true);
-      }else{
+        CacheHelper.saveData(key: 'prmEditSales', value: true);
+      } else {
         CacheHelper.saveData(key: 'prmEditSales', value: false);
-
       }
 
-if (_data[0]["prmPrintSales"] == "1") {
-       CacheHelper.saveData(key: 'prmPrintSales', value: true);
-      }else{
+      if (_data[0]["prmPrintSales"] == "1") {
+        CacheHelper.saveData(key: 'prmPrintSales', value: true);
+      } else {
         CacheHelper.saveData(key: 'prmPrintSales', value: false);
-
       }
 
       if (_data[0]["prmReceiveMoney"] == "1") {
