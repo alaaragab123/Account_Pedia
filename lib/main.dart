@@ -14,6 +14,7 @@ import 'package:pediaPOS/core/utils/network/cache_helper.dart';
 import 'package:pediaPOS/route.dart';
 import 'package:provider/provider.dart';
 
+import 'UI/Dealers/view_models/get_location/get_location_cubit.dart';
 import 'UI/edit_sales/data/repo/edit_sales_repo_imp.dart';
 import 'UI/edit_sales/presentation/view_models/edit_sales_cubit/edit_sales_cubit.dart';
 import 'core/utils/bloc_observer.dart';
@@ -33,8 +34,15 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => EditSalesCubit(EditSalesRepoImp()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) => EditSalesCubit(EditSalesRepoImp()),
+        ),
+        BlocProvider(
+          create: (context) => GetLocationCubit(),
+        ),
+      ],
       child: MultiProvider(
           providers: [
             ChangeNotifierProvider(
