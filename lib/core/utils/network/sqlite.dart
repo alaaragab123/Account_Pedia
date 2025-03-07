@@ -864,7 +864,7 @@ class SQLiteDbProvider extends ChangeNotifier {
 
   Future<int> getMaxCode( int docType ) async {
     final db = await database;
-    if (docType == 2 || docType ==18){
+    if (docType == 2 || docType ==18 || docType ==4) {
         List<Map<String, dynamic>> result = await db!
         .rawQuery("select * from Pos_TblSales where docType = $docType   order by serialIdSqlite desc;");
     if (result.isEmpty) {
@@ -1133,6 +1133,32 @@ print(results);
     }
   }
 
+Future<void> _returnupdateProductQuantity(
+int itemId, int branchId, num quantitySold) async {
+final db = await database;
+
+// Get the current quantity
+List<Map<String, dynamic>> result = await db!.query(
+'SC_TblItemStocks',
+columns: ['CurrentStock'],
+where: 'ItemID = ? AND BranshId = ?',
+whereArgs: [itemId, branchId],
+);
+
+if (result.isNotEmpty) {
+num currentQuantity = result.first['CurrentStock'];
+num newQuantity = currentQuantity + quantitySold;
+
+// Update the quantity in the database
+await db.update(
+'SC_TblItemStocks',
+{'CurrentStock': newQuantity},
+where: 'ItemID = ? AND BranshId = ?',
+whereArgs: [itemId, branchId],
+);
+}
+}
+
 Future<void> _updateProductAddQuantity(
 int itemId, int branchId, num quantitySold) async {
 final db = await database;
@@ -1165,7 +1191,17 @@ whereArgs: [itemId, branchId],
       await _updateProductQuantity(product.itemId, product.branchIdDtl,
           (product.quantity * product.convParm));
     }
-  }  Future<void> updateListProductsAdd(
+  }
+
+Future<void> returnupdateListProducts(
+List<PosTblSalesDtlModel> soldProducts) async {
+for (PosTblSalesDtlModel product in soldProducts) {
+await _returnupdateProductQuantity(product.itemId, product.branchIdDtl,
+(product.quantity * product.convParm));
+}
+}
+
+  Future<void> updateListProductsAdd(
       List<PosTblSalesDtlModel> soldProducts) async {
     for (PosTblSalesDtlModel product in soldProducts) {
       await _updateProductAddQuantity(product.itemId, product.branchIdDtl,
@@ -1205,6 +1241,28 @@ whereArgs: [itemId, branchId],
       print("Done add the total to cash");
     }
   }
+
+Future<void> returnCashInvoice(double invoiceTotal) async {
+final db = await database;
+
+var result = await db!.query('Pos_TblAgent');
+if (result.isEmpty) {
+await db.insert('Pos_TblAgent', {'stock_balance': 0.0});
+} else {
+// double currentBoxCashValue = (result[0]['stock_balance']).toDouble() ;
+double currentBoxCashValue =
+double.parse(result[0]['stock_balance'].toString());
+// Calculate the new boxCashValue
+double newBoxCashValue = currentBoxCashValue - invoiceTotal;
+
+// Update the boxCashValue in the BoxCash table
+await db.update(
+'Pos_TblAgent',
+{'stock_balance': newBoxCashValue},
+);
+print("Done add the total to cash");
+}
+}
 
   Future<List<Map<String, Object?>>> getBoxCashValue() async {
     final db = await database;
@@ -1291,6 +1349,33 @@ whereArgs: [itemId, branchId],
       );
     }
   }
+
+Future<void> returnBalanceToDealerBalanceById(int userId, num newValue) async {
+final db = await database;
+
+// Get the current value
+final List<Map<String, dynamic>> result = await db!.query(
+'DealersBalance',
+columns: ['balance'],
+where: 'dealerID_ = ?',
+whereArgs: [userId],
+);
+
+if (result.isNotEmpty) {
+final currentValue = result.first['balance'] as num;
+
+// Add the new value to the current value
+final updatedValue = currentValue - newValue;
+
+// Update the field with the new value
+await db.update(
+'DealersBalance',
+{'balance': updatedValue},
+where: 'dealerID_ = ?',
+whereArgs: [userId],
+);
+}
+}
     Future<void> reduceBalanceToDealerBalanceById(int? userId, num newValue) async {
     final db = await database;
 

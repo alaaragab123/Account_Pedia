@@ -75,8 +75,8 @@ dependencies:
   charset_converter: ^2.0.2
   pdf_render: ^1.4.12
   flutter_widget_to_image: ^0.0.1
-  flutter_image_compress: ^2.4.0
-#  bluetooth_thermal_printer: ^0.0.6
+  flutter_image_compress: ^2.0.0
+  #  bluetooth_thermal_printer: ^0.0.6
   flutter_bluetooth_printer: ^2.0.0
   #  awesome_dialog:
   pdfx:
