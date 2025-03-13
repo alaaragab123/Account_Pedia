@@ -66,11 +66,10 @@ class PosTblDealersModel {
         segel = json['Segel'] ?? "",
         taxCard = json['TaxCard'] ?? "",
         dealerIDSqlite = json['DealerIDSqlite'] ?? 0,
-
         creditPeriod = json['CreditPeriod'] ?? 0,
         creditDays = json['CreditDays'] ?? 0,
-        longitude = json['Longitude'] != null ? json['Longitude']?.toDouble() : null,
-        latitude = json['Latitude'] != null ? json['Latitude']?.toDouble() : null;
+        longitude = json['Longitude'] ?? '',
+        latitude = json['Latitude'] ?? '';
 
   Map<String, Object?> toMap() {
     return {

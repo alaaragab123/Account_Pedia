@@ -15,11 +15,9 @@ class GetLocationCubit extends Cubit<GetLocationState> {
 
   final MapController mapController = MapController();
   Position? currentLocation;
-  LatLng selectedLocation = const LatLng(29.378586, 47.990341);
+  LatLng selectedLocation = const LatLng(30.4660, 31.1848);
   String locationInfo = "Tap on the map to select a location";
   List<Marker> markers = [];
-
-
 
   /// Get current location and add marker
   Future<void> getCurrentLocation(BuildContext context) async {

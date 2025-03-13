@@ -89,10 +89,11 @@ dependencies:
   dartz: ^0.10.1
   dio: ^5.7.0
   skeletonizer: ^1.4.2
-  lottie: ^3.1.0
-  flutter_map: ^7.0.0
+  lottie: ^3.2.0
+  flutter_map: ^8.1.0
   geocoding: ^3.0.0
-  geolocator: ^11.0.0
+  geolocator: ^13.0.2
+
 
 
 

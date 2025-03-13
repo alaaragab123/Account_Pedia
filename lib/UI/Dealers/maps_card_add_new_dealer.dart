@@ -9,11 +9,9 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:pediaPOS/core/utils/constants.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'view_models/get_location/get_location_cubit.dart';
 import 'view_models/get_location/get_location_state.dart';
-
 
 class OSMdata {
   final String displayname;
@@ -43,6 +41,12 @@ class _MapsCardAddNewAddressState extends State<MapsCardAddNewAddress> {
   Timer? _debounce;
 
   @override
+  void initState() {
+    context.read<GetLocationCubit>().getCurrentLocation(context);
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return BlocBuilder<GetLocationCubit, GetLocationState>(
       builder: (context, state) {
@@ -57,9 +61,9 @@ class _MapsCardAddNewAddressState extends State<MapsCardAddNewAddress> {
                 decoration: InputDecoration(
                   hintText: "ابحث عن العنوان",
                   /*hintStyle: AppStyles.textBody12.copyWith(
-                    color: AppColors.luckyGrey,
-                    fontWeight: FontWeight.w400,
-                  ),*/
+                  color: AppColors.luckyGrey,
+                  fontWeight: FontWeight.w400,
+                ),*/
                   hintStyle: TextStyle(fontSize: 14, color: Colors.black54),
                   suffixIcon: Icon(
                     Icons.search,
@@ -153,7 +157,10 @@ class _MapsCardAddNewAddressState extends State<MapsCardAddNewAddress> {
             SizedBox(
               height: 12,
             ),
-            SizedBox(
+            Container(
+              clipBehavior: Clip.hardEdge,
+              decoration:
+                  BoxDecoration(borderRadius: BorderRadius.circular(10)),
               height: 200,
               child: Stack(
                 children: [
@@ -173,7 +180,6 @@ class _MapsCardAddNewAddressState extends State<MapsCardAddNewAddress> {
                               onTap: (tapPosition, latLng) {
                                 cubit.onMapTap(latLng);
                               },
-
                             ),
                             children: [
                               TileLayer(
@@ -184,8 +190,6 @@ class _MapsCardAddNewAddressState extends State<MapsCardAddNewAddress> {
                                 MarkerLayer(markers: state.markers),
                             ],
                           ),
-
-
                         ],
                       );
                     },
@@ -193,17 +197,32 @@ class _MapsCardAddNewAddressState extends State<MapsCardAddNewAddress> {
 
                   // Location button
                   Positioned(
-                    right: 5,
-                    bottom: 5,
-                    child: IconButton(
-                      onPressed: () {
+                    right: 10,
+                    bottom: 10,
+                    child: GestureDetector(
+                      onTap: () {
                         final cubit = context.read<GetLocationCubit>();
                         cubit.mapController.move(cubit.selectedLocation, 13);
                       },
-                      icon: const Icon(
-                        CupertinoIcons.location_circle_fill,
-                        color: Colors.grey,
-                        size: 45,
+                      child: Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          color: Colors.blue, // Change to desired color
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 4,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          CupertinoIcons.location,
+                          color: Colors.white,
+                          size: 20,
+                        ),
                       ),
                     ),
                   ),
@@ -214,24 +233,64 @@ class _MapsCardAddNewAddressState extends State<MapsCardAddNewAddress> {
                     top: 10,
                     child: Column(
                       children: [
-                        FloatingActionButton.small(
-                          heroTag: "zoom_in",
-                          onPressed: () {
+                        GestureDetector(
+                          onTap: () {
                             final cubit = context.read<GetLocationCubit>();
-                            double newZoom = cubit.mapController.camera.zoom + 1;
-                            cubit.mapController.move(cubit.selectedLocation, newZoom);
+                            double newZoom =
+                                cubit.mapController.camera.zoom + 1;
+                            cubit.mapController
+                                .move(cubit.selectedLocation, newZoom);
                           },
-                          child: const Icon(Icons.add),
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Colors.blue,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 4,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.add,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 10),
-                        FloatingActionButton.small(
-                          heroTag: "zoom_out",
-                          onPressed: () {
+                        GestureDetector(
+                          onTap: () {
                             final cubit = context.read<GetLocationCubit>();
-                            double newZoom = cubit.mapController.camera.zoom - 1;
-                            cubit.mapController.move(cubit.selectedLocation, newZoom);
+                            double newZoom =
+                                cubit.mapController.camera.zoom - 1;
+                            cubit.mapController
+                                .move(cubit.selectedLocation, newZoom);
                           },
-                          child: const Icon(Icons.remove),
+                          child: Container(
+                            width: 30,
+                            height: 30,
+                            decoration: BoxDecoration(
+                              color: Colors.blue, // Change to desired color
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.2),
+                                  blurRadius: 4,
+                                  spreadRadius: 2,
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.remove,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -239,133 +298,51 @@ class _MapsCardAddNewAddressState extends State<MapsCardAddNewAddress> {
                 ],
               ),
             ),
-
             const SizedBox(height: 12),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                state is GetLocationSuccess ? state.locationInfo : '',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+            if (state is GetLocationSuccess)
+              Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      state.locationInfo,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      'latitude: ${state.location.latitude.toString()}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      'longitude: ${state.location.longitude.toString()}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 12,
+                  ),
+                ],
               ),
-            ),Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                state is GetLocationSuccess ? state.location.latitude.toString() :'',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),Padding(
-              padding: EdgeInsets.symmetric(horizontal: 10),
-              child: Text(
-                state is GetLocationSuccess ? state.location.longitude.toString() :'',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-            IconButton(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => ShowLocationPage(
-                              location: cubit.selectedLocation,
-                            )),
-                  );
-                },
-                icon: Icon(Icons.place)),
-            SizedBox(
-              height: 12,
-            ),
           ],
         );
       },
     );
   }
 }
-
-class ShowLocationPage extends StatelessWidget {
-  final LatLng location;
-
-  const ShowLocationPage({super.key, required this.location});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text("العنوان المحدد")),
-      body: Column(
-        children: [
-          Expanded(
-            child: FlutterMap(
-              options: MapOptions(
-                minZoom: 9,
-                maxZoom: 20,
-                initialZoom: 13,
-                initialCenter: location, // Set initial location
-              ),
-              children: [
-                TileLayer(
-                  urlTemplate:
-                      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-                  subdomains: const ['a', 'b', 'c'],
-                ),
-                MarkerLayer(
-                  markers: [
-                    Marker(
-                      point: location,
-                      width: 40,
-                      height: 40,
-                      child: const Icon(Icons.location_pin,
-                          color: Colors.red, size: 40),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              "Lat: ${location.latitude}, Lon: ${location.longitude}",
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          TextButton(
-              onPressed: () {
-                openMapWithUrl(
-                    latitude: location.latitude, longitude: location.longitude);
-              },
-              child: Text(' Google map عرض الموقع على')),
-          const SizedBox(height: 12),
-        ],
-      ),
-    );
-  }
-}
-
-Future<void> openMapWithUrl({
-  required double latitude,
-  required double longitude,
-}) async {
-
-  final geoUrl = "geo:$latitude,$longitude?q=$latitude,$longitude";
-
-      await launchUrl(Uri.parse(geoUrl), mode: LaunchMode.externalApplication);
-
-
-}
-

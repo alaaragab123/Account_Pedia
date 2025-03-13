@@ -1,12 +1,9 @@
-
 import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pediaPOS/Data/Models/agent_model.dart';
 import 'package:pediaPOS/core/utils/network/sqlite.dart';
-
 import 'package:pediaPOS/helpers/Custom_Button.dart';
-
 
 import 'maps_card_add_new_dealer.dart';
 import 'view_models/get_location/get_location_cubit.dart';
@@ -16,6 +13,7 @@ class addDealerScreen extends StatefulWidget {
   const addDealerScreen({
     Key? key,
   }) : super(key: key);
+
   @override
   addDealerScreenState createState() => addDealerScreenState();
 }
@@ -45,6 +43,7 @@ class addDealerScreenState extends State<addDealerScreen> {
   TextEditingController CommercialRegisterController = TextEditingController();
   TextEditingController TaxNumberController = TextEditingController();
   SQLiteDbProvider db = SQLiteDbProvider();
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,250 +52,267 @@ class addDealerScreenState extends State<addDealerScreen> {
         backgroundColor: Color(0xff415769),
         elevation: 10,
         centerTitle: true,
-        leading: IconButton(onPressed: (){
-          Navigator.of(context).pop();
-        }, icon: Icon(Icons.arrow_back,color: Colors.white,size: 21,)),
+        leading: IconButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            icon: Icon(
+              Icons.arrow_back,
+              color: Colors.white,
+              size: 21,
+            )),
         title: const Text(
           " أضافة عميل جديد ",
-          style: TextStyle(fontSize: 15.5,color: Colors.white,fontWeight: FontWeight.w500,fontFamily: "alex"),
+          style: TextStyle(
+              fontSize: 15.5,
+              color: Colors.white,
+              fontWeight: FontWeight.w500,
+              fontFamily: "alex"),
         ),
       ),
-      body: BlocProvider(
-        create: (context) => GetLocationCubit()..getCurrentLocation(context),
-        child: BlocBuilder<GetLocationCubit, GetLocationState>(
-  builder: (context, state) {
-    return Form(
-        key: formKey,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Column(
-              children: [
-                const SizedBox(
-                  height: 30,
-                ),
-                Image.asset("assets/images/people.png",width: 60,height: 60,),
-                SizedBox(height: 45,),
-                TextFormField(
-                  controller: NameController,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 14),
-
-                  decoration: InputDecoration(
-                    hintText: "اسم العميل ",
-                      suffixIcon: Icon(Icons.person_add_alt_1_outlined,color: Colors.black54),
-                      hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
-                      enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
+      body: BlocBuilder<GetLocationCubit, GetLocationState>(
+        builder: (context, state) {
+          return Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Column(
+                  children: [
+                    const SizedBox(
+                      height: 30,
+                    ),
+                    Image.asset(
+                      "assets/images/people.png",
+                      width: 60,
+                      height: 60,
+                    ),
+                    SizedBox(
+                      height: 45,
+                    ),
+                    TextFormField(
+                      controller: NameController,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: "اسم العميل ",
+                        suffixIcon: Icon(Icons.person_add_alt_1_outlined,
+                            color: Colors.black54),
+                        hintStyle:
+                            TextStyle(fontSize: 14, color: Colors.black54),
+                        enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        isCollapsed: true,
+                        contentPadding:
+                            EdgeInsets.symmetric(vertical: 13, horizontal: 10),
                       ),
-                      focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
-
+                    ),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    TextFormField(
+                      controller: PhoneController,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: "رقم الموبايل ",
+                        suffixIcon:
+                            Icon(Icons.mobile_friendly, color: Colors.black54),
+                        hintStyle:
+                            TextStyle(fontSize: 14, color: Colors.black54),
+                        enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        isCollapsed: true,
+                        contentPadding:
+                            EdgeInsets.symmetric(vertical: 13, horizontal: 10),
                       ),
-                    isCollapsed: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
-
-
-                  ),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                TextFormField(
-                  controller: PhoneController,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 14),
-
-                  decoration: InputDecoration(
-                    hintText: "رقم الموبايل ",
-                    suffixIcon: Icon(Icons.mobile_friendly,color: Colors.black54),
-                    hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
-                    enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
                     ),
-                    focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
-
+                    const SizedBox(
+                      height: 20,
                     ),
-                    isCollapsed: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
-
-
-                  ),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                TextFormField(
-                  controller: AddressController,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 14),
-
-                  decoration: InputDecoration(
-                    hintText: "العنوان",
-                    suffixIcon: Icon(Icons.home,color: Colors.black54),
-                    hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
-                    enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
+                    TextFormField(
+                      controller: AddressController,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: "العنوان",
+                        suffixIcon: Icon(Icons.home, color: Colors.black54),
+                        hintStyle:
+                            TextStyle(fontSize: 14, color: Colors.black54),
+                        enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        isCollapsed: true,
+                        contentPadding:
+                            EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                      ),
                     ),
-                    focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
-
+                    const SizedBox(
+                      height: 20,
                     ),
-                    isCollapsed: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
-
-
-                  ),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                TextFormField(
-                  controller: CommercialRegisterController,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 14),
-
-                  decoration: InputDecoration(
-                    hintText: "السجل التجاري",
-                    suffixIcon: Icon(Icons.app_registration,color: Colors.black54),
-                    hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
-                    enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
+                    TextFormField(
+                      controller: CommercialRegisterController,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: "السجل التجاري",
+                        suffixIcon:
+                            Icon(Icons.app_registration, color: Colors.black54),
+                        hintStyle:
+                            TextStyle(fontSize: 14, color: Colors.black54),
+                        enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        isCollapsed: true,
+                        contentPadding:
+                            EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                      ),
                     ),
-                    focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
-
+                    const SizedBox(
+                      height: 20,
                     ),
-                    isCollapsed: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
-
-
-                  ),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                TextFormField(
-                  controller: TaxNumberController,
-                  textAlign: TextAlign.right,
-                  style: TextStyle(fontSize: 14),
-
-                  decoration: InputDecoration(
-                    hintText: "الرقم الضريبي",
-                    suffixIcon: Icon(Icons.app_registration,color: Colors.black54),
-
-                    hintStyle: TextStyle(fontSize: 14,color: Colors.black54),
-                    enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
+                    TextFormField(
+                      controller: TaxNumberController,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: "الرقم الضريبي",
+                        suffixIcon:
+                            Icon(Icons.app_registration, color: Colors.black54),
+                        hintStyle:
+                            TextStyle(fontSize: 14, color: Colors.black54),
+                        enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        isCollapsed: true,
+                        contentPadding:
+                            EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                      ),
                     ),
-                    focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Color(0xff2BA4C8),width: 0.5)
-
+                    const SizedBox(
+                      height: 20,
                     ),
-                    isCollapsed: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 13,horizontal: 10),
+                    MapsCardAddNewAddress(),
 
+                    CustomButon(
+                      Height: 47,
+                      text: " حفظ ",
+                      onTap: () async {
+                        var agents = await SQLiteDbProvider.db.getAgent();
+                        var x = await SQLiteDbProvider.db.getDealerSqlId();
 
-                  ),
-                ),
-                const SizedBox(
-                  height: 20,
-                ),
-                MapsCardAddNewAddress(),
-                CustomButon(
-                  Height: 47,
-                  text: " حفظ ",
-                  onTap: () async {
-                    var agents = await SQLiteDbProvider.db.getAgent();
-                    var x = await SQLiteDbProvider.db.getDealerSqlId();
+                        print(
+                            '${context.read<GetLocationCubit>().selectedLocation.latitude}');
+                        print(
+                            '${context.read<GetLocationCubit>().selectedLocation.longitude}');
+                        if (agents.isNotEmpty) {
+                          AgentModel agent = agents[0];
+                          int res = await db.insertDataInTabl('''
+                    INSERT INTO Pos_TblDealers 
+                    (StoreId,AgentID,RegionID,DealerIDSqlite,DealerName,Mobile,Address,Segel,TaxCard,Latitude,Longitude)
+                    VALUES("${agents[0].branchID}","${agents[0].agentlID}","${agents[0].regionID}",${x},
+                    "${NameController.text}","${PhoneController.text}","${AddressController.text}",
+                    "${CommercialRegisterController.text}","${TaxNumberController.text}","${context.read<GetLocationCubit>().selectedLocation.latitude}","${context.read<GetLocationCubit>().selectedLocation.longitude}") ''');
+                          print("/////////////////Dealer-Added//////////////");
+                          AwesomeDialog(
+                            context: context,
+                            width: double.infinity,
+                            dialogType: DialogType.success,
+                            animType: AnimType.rightSlide,
+                            btnCancelColor: const Color(0xffBF4F51),
+                            btnOkColor: const Color(0xff5D8AA8),
+                            body: Padding(
+                              padding: EdgeInsets.only(top: 25),
+                              child: Text(
+                                'تم ارسال البيانات بنجاح',
+                                style: TextStyle(
+                                    fontSize: 15,
+                                    fontFamily: "alex",
+                                    color: Color.fromARGB(255, 83, 82, 82)),
+                              ),
+                            ),
+                            title: '',
+                            btnOk: TextButton(
+                              onPressed: () {
+                                Navigator.of(context).pop();
+                              },
+                              style: TextButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(5)),
+                                foregroundColor: Colors.white,
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 8, horizontal: 16),
+                                backgroundColor: Color(0xff00957b),
+                              ),
+                              child: Text(
+                                "OK",
+                                style: TextStyle(
+                                    fontSize: 15.5,
+                                    fontFamily: "alex",
+                                    fontWeight: FontWeight.w500),
+                              ),
+                            ),
+                            desc: '',
+                            btnOkOnPress: () {},
+                          ).show();
+                          NameController.clear();
+                          PhoneController.clear();
+                          CommercialRegisterController.clear();
+                          TaxNumberController.clear();
+                          AddressController.clear();
+                          context
+                              .read<GetLocationCubit>()
+                              .getCurrentLocation(context);
+                          print("/////////////////Data-Cleared//////////////");
+                        }
 
-                    if (agents.isNotEmpty) {
-                      AgentModel agent = agents[0];
-                      int res = await db.insertDataInTabl('''
-                       INSERT INTO Pos_TblDealers 
-                       (StoreId,AgentID,RegionID,DealerIDSqlite,DealerName,Mobile,Address,Segel,TaxCard)
-                       VALUES("${agents[0].branchID}","${agents[0].agentlID}","${agents[0].regionID}",${x},
-                       "${NameController.text}","${PhoneController.text}","${AddressController.text}",
-                       "${CommercialRegisterController.text}","${TaxNumberController.text}") ''');
-                      print("/////////////////Dealer-Added//////////////");
-                      AwesomeDialog(
-                        context: context,
-                        width: double.infinity,
-                        dialogType: DialogType.success,
-                        animType: AnimType.rightSlide,
-                        btnCancelColor: const Color(0xffBF4F51),
-                        btnOkColor: const Color(0xff5D8AA8),
-                        body: Padding(
-                          padding: EdgeInsets.only(top: 25),
-                          child: Text(
-                            'تم ارسال البيانات بنجاح',
-                            style: TextStyle(
-                                fontSize: 15,
-                                fontFamily: "alex",
-                                color: Color.fromARGB(255, 83, 82, 82)),
-                          ),
-                        ),
-                        title: '',
-                        btnOk: TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          style: TextButton.styleFrom(
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                            foregroundColor: Colors.white,
-                            padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                            backgroundColor: Color(0xff00957b),
-                          ),
-                          child: Text(
-                            "OK",
-                            style: TextStyle(
-                                fontSize: 15.5,
-                                fontFamily: "alex",
-                                fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                        desc: '',
-                        btnOkOnPress: () {},
-                      ).show();
-                      NameController.clear();
-                      PhoneController.clear();
-                      CommercialRegisterController.clear();
-                      TaxNumberController.clear();
-                      AddressController.clear();
-                      print("/////////////////Data-Cleared//////////////");
-                    }
-                    //(DealerID INTEGER ,StoreId INTEGER,DealerCode TEXT,DealerName TEXT,
-                    //GlRefID INTEGER,GlRefCode TEXT,DealerCat TEXT,SalPriceID INTEGER,PriceListID INTEGER,
-                    //AllowCredit INTEGER,CreditLimit NUMERIC,AgentID INTEGER,RegionID
-                    //INTEGER,Mobile Text,Address Text,Segel Text,TaxCard Text,DealerIDSqlite INTEGER
+                        //(DealerID INTEGER ,StoreId INTEGER,DealerCode TEXT,DealerName TEXT,
+                        //GlRefID INTEGER,GlRefCode TEXT,DealerCat TEXT,SalPriceID INTEGER,PriceListID INTEGER,
+                        //AllowCredit INTEGER,CreditLimit NUMERIC,AgentID INTEGER,RegionID
+                        //INTEGER,Mobile Text,Address Text,Segel Text,TaxCard Text,DealerIDSqlite INTEGER
 
-                    // print(" res ===== ${res}");
-                    //  print(response);
-                  },
+                        // print(" res ===== ${res}");
+                        //  print(response);
+                      },
+                    ),
+                    const SizedBox(
+                      height: 10,
+                    ),
+                    //   TextButton(onPressed: (){}, child: Text('Test')),
+                    //   CustomButon(
+                    //   Height: 50,
+                    // text: " read ",
+                    //  onTap: () async {
+                    //        List<Map> resp =
+                    //       await db.readTableData('SELECT * FROM UserPerm');
+                    //      print(resp);
+                    //     },
+                    //   )
+                  ],
                 ),
-                const SizedBox(
-                  height: 10,
-                ),
-                //   TextButton(onPressed: (){}, child: Text('Test')),
-                //   CustomButon(
-                //   Height: 50,
-                // text: " read ",
-                //  onTap: () async {
-                //        List<Map> resp =
-                //       await db.readTableData('SELECT * FROM UserPerm');
-                //      print(resp);
-                //     },
-                //   )
-              ],
+              ),
             ),
-          ),
-        ),
-      );
-  },
-),
-),
+          );
+        },
+      ),
     );
   }
 }
