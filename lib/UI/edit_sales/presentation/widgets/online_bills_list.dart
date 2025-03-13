@@ -131,7 +131,8 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
 
 
                         },
-                          trailing: IconButton(
+
+                          trailing: CacheHelper.getData(key: 'prmAddReturnSales') == true ? IconButton(
                             icon: Icon(Icons.backspace_outlined, color: Colors.white),
                             onPressed: () async {
                               GlobalVariables.hdrReturn = [bill];
@@ -151,7 +152,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                 );
                               }
                             },
-                          ),
+                          ) : Text(''),
 
                         leading:
                         CacheHelper.getData(key: 'prmDeleteSales') == true

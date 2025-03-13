@@ -253,6 +253,32 @@ Future<File> generatePdfAndsendtowhatsapp(
                 ],
               ),
               SizedBox(
+                height: 5,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+
+                    child: DataOfHdr![0].docType == 2 ? Text(
+                      "الفاتورة  : فاتورة مبيعات",
+                      textDirection: TextDirection.rtl,
+                      style:
+                      TextStyle(fontSize: 7, fontWeight: FontWeight.bold),
+                    ) : Text(
+                      "الفاتورة  : فاتورة مرتجع بيع",
+                      textDirection: TextDirection.rtl,
+                      style:
+                      TextStyle(fontSize: 7, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+
+                ],
+              ),
+              SizedBox(
+                height: 3,
+              ),
+              SizedBox(
                 height: 3,
               ),
               Divider(
@@ -373,6 +399,24 @@ Future<File> generatePdfAndsendtowhatsapp(
                       TextStyle(fontSize: 7, fontWeight: FontWeight.bold),
                     ),
                   ),
+                ],
+              ),
+              SizedBox(
+                height: 5,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+
+                    child: Text(
+                      " رقم التسجيل الضريبي للعميل  :  ${dealerdata[0].taxCard}",
+                      textDirection: TextDirection.rtl,
+                      style:
+                      TextStyle(fontSize: 7, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+
                 ],
               ),
 

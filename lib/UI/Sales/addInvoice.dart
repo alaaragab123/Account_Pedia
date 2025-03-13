@@ -1043,23 +1043,16 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
   void goBack() {
     if (GlobalVariables.hdr[0].serialID != 0) {
       showExitDialog(context, onPressedNo: () {
-        Navigator.of(context).push(MaterialPageRoute(builder: (context){
-          return HomeNewScreen();
-        }));
+        Navigator.of(context).pop();
       }, onPressedYes: () {
-        Navigator.of(context).push(MaterialPageRoute(builder: (context){
-          return HomeNewScreen();
-        }));
-        Navigator.of(context).push(MaterialPageRoute(builder: (context){
-          return HomeNewScreen();
-        }));
+        Navigator.of(context).pop();
+        Navigator.of(context).pop();
         GlobalVariables.hdr = [];
         GlobalVariables.dtl = [];
       },);
     } else {
-      Navigator.of(context).push(MaterialPageRoute(builder: (context){
-        return HomeNewScreen();
-      }));
+      Navigator.of(context).pop();
+
 
       // Navigator.pushReplacementNamed(context, HomeNewScreen.route);
 

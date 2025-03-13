@@ -143,6 +143,49 @@ class addTransScreenState extends State<addTransScreen> {
     commentController.text = GlobalVariables.hdrCatchReceipt[0].note.toString();
   }
 
+  Future<void> saveData() async {
+    try {
+
+
+      bool isConnected = await InternetConnectionChecker.instance.hasConnection;
+      if (isConnected && CacheHelper.getData(key: "ConnectionMode") == true) {
+        // Save data to API
+        await Api.transInsertMoney(
+            GlobalVariables.hdrCatchReceipt,
+            GlobalVariables.dtlCatchReceipt);
+        print("Data saved to API successfully.");
+      }
+
+      // Clear controllers and show success message
+      setState(() {
+        sheekNumcontroller.clear();
+        bankcontroller.clear();
+        transcontroller.clear();
+        clientnameController.clear();
+        priceController.clear();
+        invoiceNumController.clear();
+        commentController.clear();
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('تمت العملية بنجاح'),
+          duration: Duration(seconds: 4),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      print("Error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('حدث خطأ أثناء حفظ البيانات'),
+          duration: Duration(seconds: 4),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -942,6 +985,7 @@ class addTransScreenState extends State<addTransScreen> {
                         }
                       }
                     }
+                    saveData();
                   },
                   Height: 45,
                   text: " حفظ ",

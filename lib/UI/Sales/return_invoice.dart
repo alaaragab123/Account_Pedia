@@ -230,11 +230,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
               color: Colors.white,
               size: 21,
             ),
-            onPressed: (){
-              Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (context){
-                return HomeNewScreen();
-              }));
-            },
+            onPressed: goBack,
           ),
           actions: [
             if (GlobalVariables.hdrReturn.isEmpty ||
@@ -1739,14 +1735,38 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                       GlobalVariables.hdrReturn[0].docType = 4;
 
                                       if (GlobalVariables.hdrReturn[0].serialID == 0) {
-                                        print('salesInsert ${GlobalVariables.hdrReturn[0].docType}');
+                                        print('salesreturn ${GlobalVariables.hdrReturn[0].docType}');
                                         response = await Api.salesInsert(
                                             GlobalVariables.hdrReturn, GlobalVariables.dtlReturn);
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text('تم اضافة مرتجع البيع بنجاح'),
+                                            backgroundColor: Colors.green,
+                                            behavior: SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius
+                                                    .circular(10)),
+                                            duration: Duration(seconds: 3),
+                                          ),
+                                        );
                                       } else {
-                                        print('salesUpdate ${GlobalVariables.hdrReturn[0].docType}');
+                                        print('salesreturn ${GlobalVariables.hdrReturn[0].docType}');
                                         response = await Api.salesInsert(
                                             GlobalVariables.hdrReturn,
-                                            GlobalVariables.dtlReturn);;
+                                            GlobalVariables.dtlReturn);
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text('تم اضافة مرتجع البيع بنجاح'),
+                                            backgroundColor: Colors.green,
+                                            behavior: SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius: BorderRadius
+                                                    .circular(10)),
+                                            duration: Duration(seconds: 3),
+                                          ),
+                                        );
                                       }
 
                                       if (response[0]["Result"] == "O.K") {
