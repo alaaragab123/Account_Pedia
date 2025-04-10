@@ -1,9 +1,11 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
+import 'package:contacts_service/contacts_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pediaPOS/Data/Models/agent_model.dart';
 import 'package:pediaPOS/core/utils/network/sqlite.dart';
 import 'package:pediaPOS/helpers/Custom_Button.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import 'maps_card_add_new_dealer.dart';
 import 'view_models/get_location/get_location_cubit.dart';
@@ -43,7 +45,23 @@ class addDealerScreenState extends State<addDealerScreen> {
   TextEditingController CommercialRegisterController = TextEditingController();
   TextEditingController TaxNumberController = TextEditingController();
   SQLiteDbProvider db = SQLiteDbProvider();
-
+  // Future<void> _pickContact() async {
+  //   // طلب الإذن للوصول إلى جهات الاتصال
+  //   if (await Permission.contacts.request().isGranted) {
+  //     // فتح قائمة جهات الاتصال
+  //     Contact? contact = await ContactsService.openDeviceContactPicker();
+  //     if (contact != null && contact.phones!.isNotEmpty) {
+  //       setState(() {
+  //         PhoneController.text = contact.phones!.first.value!;
+  //       });
+  //     }
+  //   } else {
+  //     // في حال رفض المستخدم الإذن
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       SnackBar(content: Text("يجب السماح بالوصول إلى جهات الاتصال")),
+  //     );
+  //   }
+  // }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -122,9 +140,9 @@ class addDealerScreenState extends State<addDealerScreen> {
                       decoration: InputDecoration(
                         hintText: "رقم الموبايل ",
                         suffixIcon:
-                            Icon(Icons.mobile_friendly, color: Colors.black54),
+                        Icon(Icons.mobile_friendly, color: Colors.black54),
                         hintStyle:
-                            TextStyle(fontSize: 14, color: Colors.black54),
+                        TextStyle(fontSize: 14, color: Colors.black54),
                         enabledBorder: OutlineInputBorder(
                             borderSide: BorderSide(
                                 color: Color(0xff2BA4C8), width: 0.5)),
@@ -133,7 +151,7 @@ class addDealerScreenState extends State<addDealerScreen> {
                                 color: Color(0xff2BA4C8), width: 0.5)),
                         isCollapsed: true,
                         contentPadding:
-                            EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                        EdgeInsets.symmetric(vertical: 13, horizontal: 10),
                       ),
                     ),
                     const SizedBox(

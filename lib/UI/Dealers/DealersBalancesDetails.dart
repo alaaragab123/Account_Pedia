@@ -45,7 +45,7 @@ class _dealersBalancesState extends State<dealersBalances> {
     // var c =
     //     await SQLiteDbProvider.db.readTableData('SELECT * FROM Pos_TblAgent');
     var v =
-        await SQLiteDbProvider.db.readTableData('SELECT * FROM DealersBalance');
+    await SQLiteDbProvider.db.readTableData('SELECT * FROM DealersBalance');
     print(v);
 
     // print(c[0]['stock_balance']);
@@ -74,6 +74,8 @@ class _dealersBalancesState extends State<dealersBalances> {
       ),
     );
   }
+  var Allow = "";
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -99,7 +101,7 @@ class _dealersBalancesState extends State<dealersBalances> {
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
                 SizedBox(height: 20,),
-              Image.asset('assets/images/spending.png',width: 55,height: 55,),
+                Image.asset('assets/images/spending.png',width: 55,height: 55,),
 
 
                 const SizedBox(
@@ -128,10 +130,10 @@ class _dealersBalancesState extends State<dealersBalances> {
                           return Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: TextFormField(
-                                textDirection: TextDirection.rtl,
-                                controller: controller,
-                                focusNode: focusNode,
-                                autofocus: false,
+                              textDirection: TextDirection.rtl,
+                              controller: controller,
+                              focusNode: focusNode,
+                              autofocus: false,
                               textAlign: TextAlign.right,
                               style: TextStyle(fontSize: 14.5),
 
@@ -164,62 +166,75 @@ class _dealersBalancesState extends State<dealersBalances> {
                           );
                         },
                         onSelected: (dealer) async {
-                            if (CacheHelper.getData(key: "ConnectionMode") ==
-                                true) {
-                           final user =
-                          Provider.of<UserProvider>(context, listen: false);
-                                 await user.getUserprofile();
-                           List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
-                               .getDealerById(dealer.dealerID.toString());
 
-                              await SQLiteDbProvider.db
-                                  .editDealersBalanceByIdFromServer(
-                                      user.userState.data!.defCompany.toString()
-                                          ,
-                                      1,
-                                      dealer.dealerCode);
-                              List<DealersBalanceModel> model =
-                                  await SQLiteDbProvider.db
-                                      .getDealersBalanceByDealerId(
-                                          dealer.dealerID);
-                              setState(() {
-                                controlerDealerName.text = model[0].dealerName;
-                                controlerDealerBalance.text =
-                                    model[0].balance.toString();
-                                controlerDealerMobile.text = model[0].mobile;
-                                controlerDealerAddress.text = model[0].address;
-                                controlerCreditLimit.text = dealerData[0].creditLimit.toString();
-                                controlerAllowCredit.text = dealerData[0].allowCredit.toString();
-                                controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
-                                controlerCreditDays.text = dealerData[0].creditDays.toString();
-
-                              });
-                            } else {
-                              List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
-                                  .getDealerById(dealer.dealerID.toString());
-
-                              List<DealersBalanceModel> model =
-                                  await SQLiteDbProvider.db
-                                      .getDealersBalanceByDealerId(
-                                          dealer.dealerID);
-                              setState(() {
-                                controlerDealerName.text = model[0].dealerName;
-                                controlerDealerBalance.text =
-                                    model[0].balance.toString();
-                                controlerDealerMobile.text = model[0].mobile;
-                                controlerDealerAddress.text = model[0].address;
-                                controlerCreditLimit.text = dealerData[0].creditLimit.toString();
-                                controlerAllowCredit.text = dealerData[0].allowCredit.toString();
-                                controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
-                                controlerCreditDays.text = dealerData[0].creditDays.toString();
-                              });
+                          if (CacheHelper.getData(key: "ConnectionMode") ==
+                              true) {
+                            final user =
+                            Provider.of<UserProvider>(context, listen: false);
+                            await user.getUserprofile();
+                            List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
+                                .getDealerById(dealer.dealerID.toString());
+                            if(dealerData[0].allowCredit == true){
+                              Allow = "نعم";
+                            }
+                            else{
+                              Allow = "لا";
                             }
 
-                            // controlerDealerName.text = dealer.dealerName;
-                            // controlerDealerBalance.text =
-                            //     dealer.balance.toString();
-                            // controlerDealerMobile.text = dealer.mobile;
-                            // controlerDealerAddress.text = dealer.address;
+                            await SQLiteDbProvider.db
+                                .editDealersBalanceByIdFromServer(
+                                user.userState.data!.defCompany.toString()
+                                ,
+                                1,
+                                dealer.dealerCode);
+                            List<DealersBalanceModel> model =
+                            await SQLiteDbProvider.db
+                                .getDealersBalanceByDealerId(
+                                dealer.dealerID);
+                            setState(() {
+                              controlerDealerName.text = model[0].dealerName;
+                              controlerDealerBalance.text =
+                                  model[0].balance.toString();
+                              controlerDealerMobile.text = model[0].mobile;
+                              controlerDealerAddress.text = model[0].address;
+                              controlerCreditLimit.text = model[0].creditLimit.toString();
+                              controlerAllowCredit.text = dealerData[0].allowCredit.toString();
+                              controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
+                              controlerCreditDays.text = dealerData[0].creditDays.toString();
+
+                            });
+                          } else {
+                            List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
+                                .getDealerById(dealer.dealerID.toString());
+                            if(dealerData[0].allowCredit == true){
+                              Allow = "نعم";
+                            }
+                            else{
+                              Allow = "لا";
+                            }
+
+                            List<DealersBalanceModel> model =
+                            await SQLiteDbProvider.db
+                                .getDealersBalanceByDealerId(
+                                dealer.dealerID);
+                            setState(() {
+                              controlerDealerName.text = model[0].dealerName;
+                              controlerDealerBalance.text =
+                                  model[0].balance.toString();
+                              controlerDealerMobile.text = model[0].mobile;
+                              controlerDealerAddress.text = model[0].address;
+                              controlerCreditLimit.text = model[0].creditLimit.toString();
+                              controlerAllowCredit.text = dealerData[0].allowCredit.toString();
+                              controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
+                              controlerCreditDays.text = dealerData[0].creditDays.toString();
+                            });
+                          }
+
+                          // controlerDealerName.text = dealer.dealerName;
+                          // controlerDealerBalance.text =
+                          //     dealer.balance.toString();
+                          // controlerDealerMobile.text = dealer.mobile;
+                          // controlerDealerAddress.text = dealer.address;
                         },
                       ),
                     ),
@@ -262,7 +277,7 @@ class _dealersBalancesState extends State<dealersBalances> {
                             buildTableCell(controlerDealerAddress.text),
                             buildTableCell(controlerDealerBalance.text),
                             buildTableCell(controlerCreditLimit.text),
-                            buildTableCell(controlerAllowCredit.text),
+                            buildTableCell(Allow),
                             buildTableCell(controlerCreditPeriod.text),
                             buildTableCell(controlerCreditDays.text),
                           ],

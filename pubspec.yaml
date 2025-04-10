@@ -33,6 +33,7 @@ dependencies:
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons:
+  contacts_service: ^0.6.3
   sqflite:
   shared_preferences:
   http:
@@ -89,10 +90,10 @@ dependencies:
   dartz: ^0.10.1
   dio: ^5.7.0
   skeletonizer: ^1.4.2
-  lottie: ^3.2.0
-  flutter_map: ^8.1.0
+  lottie: ^3.0.0
+  flutter_map: ^7.0.0
   geocoding: ^3.0.0
-  geolocator: ^13.0.2
+  geolocator: ^12.0.0
 
 
 

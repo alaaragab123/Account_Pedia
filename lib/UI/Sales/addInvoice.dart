@@ -1119,7 +1119,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                     children: <Widget>[
 
                                       const Text(
-                                        ' بطاقة',
+                                        ' اجل',
                                         style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
@@ -1148,7 +1148,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                         ),
                                       ),
                                       const Text(
-                                        'أجل',
+                                        'بطاقة',
                                         style: TextStyle(
                                             fontSize: 14,
                                             fontWeight: FontWeight.w500,
@@ -1389,6 +1389,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                                       borderSide: BorderSide(
                                                           color: Colors.black54,
                                                           width: 0.5)
+
 
                                                   )
                                               ),
@@ -1645,6 +1646,68 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                 if (GlobalVariables.hdr.isNotEmpty &&
                                     GlobalVariables.dtl.isNotEmpty &&
                                     GlobalVariables.hdr[0].dealerId != null) {
+                                  double invoiceAmount = double.parse(controlerTotal.text);
+                                  var rest = GlobalVariables.hdr[0]
+                                      .docNetPrice -
+                                      GlobalVariables
+                                          .hdr[0]
+                                          .monyCash;
+                                  int dealerId = GlobalVariables.hdr[0].dealerId ?? 0; // استخدام 0 كقيمة افتراضية
+
+                                  List<DealersBalanceModel> dealerBalance = await SQLiteDbProvider.db
+                                      .getDealersBalanceByDealerId(dealerId);
+                                  List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
+                                      .getDealerById(dealerId.toString());
+
+
+                                  double currentBalance = dealerBalance[0].balance;
+
+
+                                  double creditLimit = dealerBalance[0].creditLimit;
+                                  print('/////${dealerData[0].allowCredit}/////////');
+
+                                  if (GlobalVariables.hdr[0].payKind == 5 && dealerData[0].allowCredit == false) {
+
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return AlertDialog(
+                                          title: Text("تنبيه"),
+                                          content: Text("لا يوجد لك سماحية التعامل بالاجل "),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.pop(context);
+                                              },
+                                              child: Text("موافق"),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                    return; //
+                                  }
+                                  else if (GlobalVariables.hdr[0].payKind == 5 && (currentBalance + rest) > creditLimit) {
+
+                                    showDialog(
+                                      context: context,
+                                      builder: (BuildContext context) {
+                                        return AlertDialog(
+                                          title: Text("تنبيه"),
+                                          content: Text("لا يمكن إنشاء الفاتورة اجل لان الرصيد الحالي للعميل يتجاوز الحد الائتماني."),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () {
+                                                Navigator.pop(context);
+                                              },
+                                              child: Text("موافق"),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                    );
+                                    return; //
+                                  }
                                   setState(() {
                                     GlobalVariables.hdr[0].docTotal =
                                         double.parse(controlerTotal.text);

@@ -31,31 +31,31 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<EditSalesCubit, EditSalesState>(
-        listener: (context, state) {
-          if (state is GetBillDetailsSuccess) {
-            if (isReturnMode) {
-              GlobalVariables.dtlReturn = state.onlineBillDetailsList;
-              isReturnMode = false;
-              if (CacheHelper.getData(key: 'prmAddReturnSales') == true) {
+      listener: (context, state) {
+        if (state is GetBillDetailsSuccess) {
+          if (isReturnMode) {
+            GlobalVariables.dtlReturn = state.onlineBillDetailsList;
+            isReturnMode = false;
+            if (CacheHelper.getData(key: 'prmAddReturnSales') == true) {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (context) => ReturnInvoiceScreen()),
               );
             }
-            } else {
-              GlobalVariables.dtl = state.onlineBillDetailsList;
-              if (CacheHelper.getData(key: 'prmEditSales') == true) {
+          } else {
+            GlobalVariables.dtl = state.onlineBillDetailsList;
+            if (CacheHelper.getData(key: 'prmEditSales') == true) {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (context) => AddInvoiceScreen()),
               );
             }
-            }
           }
-        },
+        }
+      },
 
       builder: (context, state) {
         return BlocBuilder<EditSalesCubit, EditSalesState>(
           buildWhen: (previous, current) =>
-              current is GetOfflineBills ||
+          current is GetOfflineBills ||
               current is GetOnlineBillsSuccess ||
               current is GetOnlineBillsLoading ||
               current is GetOnlineBillsFailure,
@@ -92,6 +92,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                     textAlign: TextAlign.center,
                     "لا يوجد فواتير متاحة\nابحث مره اخرى",
                     style: TextStyle(color: Colors.black, fontSize: 20),
+
                   ),
                 ),
               );
@@ -131,27 +132,27 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
 
                         },
 
-                          trailing: CacheHelper.getData(key: 'prmAddReturnSales') == true ? IconButton(
-                            icon: Icon(Icons.backspace_outlined, color: Colors.white),
-                            onPressed: () async {
-                              GlobalVariables.hdrReturn = [bill];
-                              print(bill);
+                        trailing: CacheHelper.getData(key: 'prmAddReturnSales') == true ? IconButton(
+                          icon: Icon(Icons.backspace_outlined, color: Colors.white),
+                          onPressed: () async {
+                            GlobalVariables.hdrReturn = [bill];
+                            print(bill);
 
-                              if (state is GetOfflineBills) {
-                                GlobalVariables.dtlReturn = await SQLiteDbProvider.db
-                                    .getDtlDataById(serialIdSqlite: bill.serialIdSqlite);
-                                print(GlobalVariables.dtlReturn);
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(builder: (context) => ReturnInvoiceScreen()),
-                                );
-                              } else {
-                                isReturnMode = true;
-                                context.read<EditSalesCubit>().getOnlineBillsDetails(
-                                  billId: bill.serialID!,
-                                );
-                              }
-                            },
-                          ) : Text(''),
+                            if (state is GetOfflineBills) {
+                              GlobalVariables.dtlReturn = await SQLiteDbProvider.db
+                                  .getDtlDataById(serialIdSqlite: bill.serialIdSqlite);
+                              print(GlobalVariables.dtlReturn);
+                              Navigator.of(context).push(
+                                MaterialPageRoute(builder: (context) => ReturnInvoiceScreen()),
+                              );
+                            } else {
+                              isReturnMode = true;
+                              context.read<EditSalesCubit>().getOnlineBillsDetails(
+                                billId: bill.serialID!,
+                              );
+                            }
+                          },
+                        ) : Text(''),
 
                         leading:
                         CacheHelper.getData(key: 'prmDeleteSales') == true
@@ -225,7 +226,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
       btnOkText: "نعم",
       btnCancelText: "لا",
       btnOkOnPress: () {
-         context.read<EditSalesCubit>().deleteBill(billId: billId);
+        context.read<EditSalesCubit>().deleteBill(billId: billId);
       },
     ).show();
   }
@@ -243,7 +244,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
       btnOkOnPress: ()async{
         await SQLiteDbProvider.db.deleteSalesBySerialId(billId);
         context.read<EditSalesCubit>().fetchOfflineBills() ;
-       },
+      },
     ).show();
   }
 }

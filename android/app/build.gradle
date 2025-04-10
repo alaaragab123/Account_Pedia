@@ -24,6 +24,8 @@ if (flutterVersionName == null) {
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
+//apply plugin: 'dev.flutter.flutter-gradle-plugin'
+
 //def keystoreProperties = new Properties()
 //def keystorePropertiesFile = rootProject.file('key.properties')
 //if (keystorePropertiesFile.exists()) {

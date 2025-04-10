@@ -32,6 +32,8 @@ import 'package:pediaPOS/core/utils/network/serviceshandler.dart';
 import 'package:pediaPOS/core/utils/network/sqlite_script.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
+import '../../../Data/Models/unit_price.dart';
+import '../../../Data/Models/units.dart';
 import '../../../Globals/GlobalVariables.dart';
 import 'cache_helper.dart';
 
@@ -1031,6 +1033,65 @@ print(results);
         await db!.rawQuery('SELECT * FROM Pos_TblSalesDtl where serialIdSqlite = $serialIdSqlite');
     return results.map((e) => PosTblSalesDtlModel.fromJson(e)).toList();
   }
+
+Future<List<UnitModel>> getAllUnits() async {
+final Database? db = await SQLiteDbProvider.db.database; // ✅ فتح قاعدة البيانات بشكل صحيح
+
+final List<Map<String, dynamic>> result = await db!.query('SC_TblUnits'); // ✅ جلب البيانات
+
+return result.map((unit) => UnitModel.fromMap(unit)).toList(); // ✅ تحويل البيانات لكائنات UnitModel
+}
+
+
+Future<List<SCTblUnitsModel>> getUnitsByItemId(int itemId) async {
+final Database? db = await SQLiteDbProvider.db.database;
+
+// استرجاع unitId من جدول SC_TblItem_Units بناءً على itemId
+final List<Map<String, dynamic>> itemUnits = await db!.query(
+'SC_TblItem_Units',
+where: 'ItemID = ?',
+whereArgs: [itemId],
+);
+
+// استخراج قائمة unitIds من النتيجة
+final List<int> unitIds = itemUnits.map((unit) => unit['UnitId'] as int).toList();
+
+// استرجاع تفاصيل الوحدات من جدول SC_TblUnits بناءً على unitIds
+final List<Map<String, dynamic>> units = await db.query(
+'SC_TblUnits',
+where: 'UnitId IN (${unitIds.map((_) => '?').join(',')})',
+whereArgs: unitIds,
+);
+
+// تحويل النتيجة إلى List<SCTblUnitsModel>
+return units.map((unit) => SCTblUnitsModel.fromJson(unit)).toList();
+}
+
+Future<List<UnitModel>> getUnitPriceByUnitId(int unitId, int itemId, int priceId) async {
+final db = await database;
+final List<Map<String, dynamic>> maps = await db!.rawQuery('''
+    SELECT
+      u.UnitId,
+      u.UnitNameAr,
+      iu.ConvParm, -- قد يكون هذا السعر أو نسبة التحويل
+      p.PriceId,
+      p.PriceDisc
+    FROM SC_TblItem_Units iu
+    JOIN SC_TblUnits u ON iu.UnitId = u.UnitId
+    JOIN Pos_Prices p ON p.PriceId = ?
+    WHERE iu.ItemID = ? AND iu.UnitId = ?;
+  ''', [priceId, itemId, unitId]);
+
+return List.generate(maps.length, (i) {
+return UnitModel(
+unitId: maps[i]['UnitId'],
+unitNameAr: maps[i]['UnitNameAr'],
+unitPrice: maps[i]['ConvParm'], unitNameEn: '', // إذا كان السعر الحقيقي هنا
+);
+});
+}
+
+
 
   Future<int> updateSaleDetail(Database db, PosTblSalesDtlModel model) async {
     // تحديد الأعمدة التي سيتم تعديلها

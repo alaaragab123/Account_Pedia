@@ -1661,48 +1661,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                   double creditLimit = dealerBalance[0].creditLimit;
                                   print('/////${dealerData[0].allowCredit}/////////');
 
-                                  if (GlobalVariables.hdrReturn[0].payKind == 2 && dealerData[0].allowCredit == false) {
 
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return AlertDialog(
-                                          title: Text("تنبيه"),
-                                          content: Text("لا يوجد لك سماحية التعامل بالاجل "),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                              },
-                                              child: Text("موافق"),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                    return; //
-                                  }
-                                  else if (GlobalVariables.hdrReturn[0].payKind == 2 && (currentBalance + rest) > creditLimit) {
-
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return AlertDialog(
-                                          title: Text("تنبيه"),
-                                          content: Text("لا يمكن إنشاء الفاتورة اجل لان الرصيد الحالي للعميل يتجاوز الحد الائتماني."),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                              },
-                                              child: Text("موافق"),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                    return; //
-                                  }
                                   setState(() {
                                     GlobalVariables.hdrReturn[0].docTotal =
                                         double.parse(controlerTotal.text);

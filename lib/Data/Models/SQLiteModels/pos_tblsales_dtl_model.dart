@@ -80,8 +80,9 @@ class PosTblSalesDtlModel {
   });
 
   PosTblSalesDtlModel.fromJson(Map<String, dynamic> json)
-      : recId = 0,
-        serialId = json['serialId'],
+      :  serialId = json['serialId'],
+        recId =json['recId'],
+
         serialIdSqlite = json['serialIdSqlite'],
         codeDtl = json['codeDtl'],
         branchIdDtl = json['branchIdDtl'],
@@ -121,8 +122,9 @@ class PosTblSalesDtlModel {
 
   Map<String, Object?> toMap() {
     return {
-      'RecId': recId,
       'serialId': serialId,
+      'RecId': recId,
+
       'serialIdSqlite': serialIdSqlite,
       'codeDtl': codeDtl,
       'branchIdDtl': branchIdDtl,
