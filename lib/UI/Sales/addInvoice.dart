@@ -522,8 +522,11 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                               controlerDealerName.text = dealer.dealerName;
                               controlerDealerCat.text = dealer.dealerCat;
 
-                              controlerDealerBalance.text =
-                                  model[0].balance.toString();
+
+                                if  (model.length>0){
+                                   controlerDealerBalance.text = model[0].balance.toString();}
+                              else{
+                                   controlerDealerBalance.text = '0';}
                               FocusScope.of(context).unfocus();
                               GlobalVariables.hdr[0].dealerId = dealer.dealerID;
                               GlobalVariables.hdr[0].dealerIDSqlite =
@@ -1643,6 +1646,15 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                   )
                               ),
                               onPressed: () async {
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (BuildContext context) {
+                                    return const Center(
+                                      child: CircularProgressIndicator(backgroundColor: Colors.red,),
+                                    );
+                                  },
+                                );
                                 if (GlobalVariables.hdr.isNotEmpty &&
                                     GlobalVariables.dtl.isNotEmpty &&
                                     GlobalVariables.hdr[0].dealerId != null) {
@@ -1660,13 +1672,19 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                       .getDealerById(dealerId.toString());
 
 
-                                  double currentBalance = dealerBalance[0].balance;
+                                  double currentBalance =0.0;
+                                  double creditLimit =0.0;
+                                  bool allowCredit=true;
+                                  if  (dealerBalance.length>0) {
+                                    currentBalance= dealerBalance[0].balance;
 
 
-                                  double creditLimit = dealerBalance[0].creditLimit;
-                                  print('/////${dealerData[0].allowCredit}/////////');
-
-                                  if (GlobalVariables.hdr[0].payKind == 5 && dealerData[0].allowCredit == false) {
+                                    creditLimit= dealerBalance[0].creditLimit;
+                                    allowCredit=dealerData[0].allowCredit = false;
+                                    print('/////${dealerData[0]
+                                        .allowCredit}/////////');
+                                  }
+                                  if (GlobalVariables.hdr[0].payKind == 5 && allowCredit) {
 
                                     showDialog(
                                       context: context,
