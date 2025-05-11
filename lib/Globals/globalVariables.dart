@@ -3,12 +3,16 @@
 import 'package:pediaPOS/Data/Models/SQLiteModels/pr_TblTransMony.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/pr_TblTransMonyDtl.dart';
 
+import '../Data/Models/SQLiteModels/pos_tblcommodity_dtl_model.dart';
+import '../Data/Models/SQLiteModels/pos_tblcommodity_model.dart';
 import '../Data/Models/SQLiteModels/pos_tblsales_dtl_model.dart';
 import '../Data/Models/SQLiteModels/pos_tblsales_model.dart';
 
 class GlobalVariables {
   static List<PosTblSalesDtlModel> dtl = [];
   static List<PosTblSalesModel> hdr = [];
+  static List<PosTblCommodityDtlModel> dtlorder = [];
+  static List<PosTblCommodityModel> hdrorder = [];
   static List<PosTblSalesDtlModel> dtlReturn = [];
   static List<PosTblSalesModel> hdrReturn = [];
   static List<PosTblSalesDtlModel> dtlPriceOrder = [];

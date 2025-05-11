@@ -612,8 +612,8 @@ class addTransScreenState extends State<addTransScreen> {
                           "=======${GlobalVariables.dtlCatchReceipt[0].InvRest}");
                       //    print("Value Of Result = $result");
 
-                      Future<bool> result =
-                          InternetConnectionChecker.instance.hasConnection;                      if (result == true && checker_Connection_Mode == true) {
+                      bool isConnected = await InternetConnectionChecker.instance.hasConnection;
+                      if (isConnected == true) {
 
                         //======================================//
                         try {
@@ -797,7 +797,7 @@ class addTransScreenState extends State<addTransScreen> {
                         }
 
                         //======================================//
-                        print("Value Of Result = $result");
+                        print("Value Of Result = $isConnected");
                       } else {
                         try {
                           int? result = await SQLiteDbProvider.db
@@ -985,7 +985,7 @@ class addTransScreenState extends State<addTransScreen> {
                         }
                       }
                     }
-                    saveData();
+
                   },
                   Height: 45,
                   text: " حفظ ",

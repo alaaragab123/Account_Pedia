@@ -21,6 +21,7 @@ class PosTblDealersModel {
   int creditDays;
   String? longitude;
   String? latitude;
+  String dealerOwner;
 
   PosTblDealersModel({
     required this.dealerID,
@@ -45,6 +46,7 @@ class PosTblDealersModel {
     required this.creditDays,
     required this.longitude,
     required this.latitude,
+    required this.dealerOwner
   });
 
   PosTblDealersModel.fromJson(Map<String, dynamic> json)
@@ -69,7 +71,8 @@ class PosTblDealersModel {
         creditPeriod = json['CreditPeriod'] ?? 0,
         creditDays = json['CreditDays'] ?? 0,
         longitude = json['Longitude'] ?? '',
-        latitude = json['Latitude'] ?? '';
+        latitude = json['Latitude'] ?? '',
+        dealerOwner = json['DealerOwner'] ?? '';
 
   Map<String, Object?> toMap() {
     return {
@@ -95,6 +98,7 @@ class PosTblDealersModel {
       'CreditDays': creditDays,
       'Longitude': longitude,
       'Latitude': latitude,
+      'DealerOwner': dealerOwner,
     };
   }
 
@@ -124,6 +128,7 @@ class PosTblDealersModel {
               creditDays: $creditDays,
               longitude: $longitude,
               latitude: $latitude,
+              dealerOwner: $dealerOwner,
           )
          ''';
   }

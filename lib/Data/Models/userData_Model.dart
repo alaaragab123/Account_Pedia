@@ -37,7 +37,9 @@ class UserModel {
   bool prmDeleteSales;
   bool prmPrintSales;
   bool prmSearchSales;
-
+  bool prmAllowItemDiscount;
+  bool prmAddDisbursementGoods;
+  String posMobileUpdateDate;
 
 
  // all in sql
@@ -78,6 +80,9 @@ class UserModel {
     required this.prmDeleteSales,
     required this.prmPrintSales,
     required this.prmSearchSales,
+    required this.prmAllowItemDiscount,
+    required this.prmAddDisbursementGoods,
+    required this.posMobileUpdateDate,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -118,7 +123,9 @@ class UserModel {
        prmDeleteSales: json['PrmDeleteSales'] == "1" ? true : false,
        prmPrintSales: json['PrmPrintSales'] == "1" ? true : false,
        prmSearchSales: json['PrmSearchSales'] == "1" ? true : false,
-
+       prmAllowItemDiscount: json['PrmAllowItemDiscount'] == "1" ? true : false,
+       prmAddDisbursementGoods: json['PrmAddDisbursementGoods'] == "1" ? true : false,
+       posMobileUpdateDate: json['POSMobileUpdateDate'] ?? '',
         
         );
         
@@ -160,7 +167,10 @@ class UserModel {
       'PrmEditSales':prmEditSales,
       'PrmDeleteSales':prmDeleteSales,
       'PrmPrintSales':prmPrintSales,
-      'PrmSearchSales':prmSearchSales
+      'PrmSearchSales':prmSearchSales,
+      'prmAllowItemDiscount': prmAllowItemDiscount,
+      'prmAddDisbursementGoods': prmAddDisbursementGoods,
+      'posMobileUpdateDate': posMobileUpdateDate,
     };
   }
 }

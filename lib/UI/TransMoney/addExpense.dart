@@ -186,6 +186,12 @@ class addExpenseScreenState extends State<addExpenseScreen> {
                       contentPadding: EdgeInsets.symmetric(vertical: 13, horizontal: 10),
                     ),
                     keyboardType: TextInputType.number,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'يرجى إدخال المبلغ';
+                      }
+                      return null;
+                    },
                     onChanged: (value) {
                       setState(() {
                         print(value);
@@ -206,6 +212,7 @@ class addExpenseScreenState extends State<addExpenseScreen> {
                     style: TextStyle(fontSize: 14),
                     decoration: InputDecoration(
                       hintText: "البيان",
+
                       suffixIcon: Icon(Icons.app_registration, color: Colors.black54),
                       hintStyle: TextStyle(fontSize: 14, color: Colors.black54),
                       enabledBorder: OutlineInputBorder(
@@ -215,8 +222,15 @@ class addExpenseScreenState extends State<addExpenseScreen> {
                         borderSide: BorderSide(color: Color(0xff2BA4C8), width: 0.5),
                       ),
                       isCollapsed: true,
+
                       contentPadding: EdgeInsets.symmetric(vertical: 13, horizontal: 10),
                     ),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'يرجى إدخال البيان';
+                      }
+                      return null;
+                    },
                     onChanged: (value) {
                       setState(() {
                         GlobalVariables.hdrExpanseReceipt[0].note = value;
@@ -232,7 +246,6 @@ class addExpenseScreenState extends State<addExpenseScreen> {
                       var checker_Connection_Mode = CacheHelper.getData(key: "ConnectionMode");
                       bool result = await InternetConnectionChecker.instance.hasConnection;
 
-                      print("Checking connection: $result, Offline Mode: $checker_Connection_Mode");
 
                       if (result == true && checker_Connection_Mode == true) {
                         try {

@@ -162,6 +162,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             key: "Company_Name",
                             value: response2.companyNameAr);
                         await CacheHelper.saveData(
+                            key: "POSMobileUpdate_Nam",
+                            value: response2.posMobileUpdateDate);
+                        await CacheHelper.saveData(
+                            key: "Bransh",
+                            value: response2.defBransh);
+                        await CacheHelper.saveData(
+                            key: "Change_Price",
+                            value: response2.prmChangeSalesPrice);
+                        await CacheHelper.saveData(
+                            key: "AllowItemDiscount",
+                            value: response2.prmAllowItemDiscount);
+                        await CacheHelper.saveData(
                             key: AppConst.kUserId, value: response2.userID);
                         Navigator.pushReplacementNamed(
                             context, HomeNewScreen.route);

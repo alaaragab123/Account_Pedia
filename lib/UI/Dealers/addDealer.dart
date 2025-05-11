@@ -42,26 +42,36 @@ class addDealerScreenState extends State<addDealerScreen> {
   TextEditingController NameController = TextEditingController();
   TextEditingController PhoneController = TextEditingController();
   TextEditingController AddressController = TextEditingController();
+  TextEditingController dealerCat = TextEditingController();
+  TextEditingController dealerOwner = TextEditingController();
+
   TextEditingController CommercialRegisterController = TextEditingController();
   TextEditingController TaxNumberController = TextEditingController();
   SQLiteDbProvider db = SQLiteDbProvider();
-  // Future<void> _pickContact() async {
-  //   // طلب الإذن للوصول إلى جهات الاتصال
-  //   if (await Permission.contacts.request().isGranted) {
-  //     // فتح قائمة جهات الاتصال
-  //     Contact? contact = await ContactsService.openDeviceContactPicker();
-  //     if (contact != null && contact.phones!.isNotEmpty) {
-  //       setState(() {
-  //         PhoneController.text = contact.phones!.first.value!;
-  //       });
-  //     }
-  //   } else {
-  //     // في حال رفض المستخدم الإذن
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       SnackBar(content: Text("يجب السماح بالوصول إلى جهات الاتصال")),
-  //     );
-  //   }
-  // }
+  Future<void> _pickContact() async {
+    if (await Permission.contacts.request().isGranted) {
+      Contact? contact = await ContactsService.openDeviceContactPicker();
+      if (contact != null && contact.phones!.isNotEmpty) {
+        String phone = contact.phones!.first.value ?? '';
+
+        // تنظيف الرقم من أي رموز ومسافات وعلامات اتجاه
+        String cleanedPhone = phone
+            .replaceAll(RegExp(r'\s+'), '') // يشيل المسافات
+            .replaceAll('\u202B', '')        // يشيل رمز بداية نص RTL
+            .replaceAll('\u202C', '')        // يشيل رمز نهاية نص RTL
+            .replaceAll('+', '');             // لو حابة تشيلي علامة +
+
+        setState(() {
+          PhoneController.text = cleanedPhone;
+        });
+      }
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("يجب السماح بالوصول إلى جهات الاتصال")),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -139,10 +149,11 @@ class addDealerScreenState extends State<addDealerScreen> {
                       style: TextStyle(fontSize: 14),
                       decoration: InputDecoration(
                         hintText: "رقم الموبايل ",
-                        suffixIcon:
-                        Icon(Icons.mobile_friendly, color: Colors.black54),
-                        hintStyle:
-                        TextStyle(fontSize: 14, color: Colors.black54),
+                        suffixIcon: IconButton(
+                          icon: Icon(Icons.mobile_friendly, color: Colors.black54),
+                          onPressed: _pickContact, // هنا ربطناه
+                        ),
+                        hintStyle: TextStyle(fontSize: 14, color: Colors.black54),
                         enabledBorder: OutlineInputBorder(
                             borderSide: BorderSide(
                                 color: Color(0xff2BA4C8), width: 0.5)),
@@ -150,10 +161,10 @@ class addDealerScreenState extends State<addDealerScreen> {
                             borderSide: BorderSide(
                                 color: Color(0xff2BA4C8), width: 0.5)),
                         isCollapsed: true,
-                        contentPadding:
-                        EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                        contentPadding: EdgeInsets.symmetric(vertical: 13, horizontal: 10),
                       ),
                     ),
+
                     const SizedBox(
                       height: 20,
                     ),
@@ -175,6 +186,52 @@ class addDealerScreenState extends State<addDealerScreen> {
                         isCollapsed: true,
                         contentPadding:
                             EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    TextFormField(
+                      controller: dealerCat,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: "فئة العميل",
+                        suffixIcon: Icon(Icons.account_circle_outlined, color: Colors.black54),
+                        hintStyle:
+                        TextStyle(fontSize: 14, color: Colors.black54),
+                        enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        isCollapsed: true,
+                        contentPadding:
+                        EdgeInsets.symmetric(vertical: 13, horizontal: 10),
+                      ),
+                    ),
+                    const SizedBox(
+                      height: 20,
+                    ),
+                    TextFormField(
+                      controller: dealerOwner,
+                      textAlign: TextAlign.right,
+                      style: TextStyle(fontSize: 14),
+                      decoration: InputDecoration(
+                        hintText: "نشاط العميل",
+                        suffixIcon: Icon(Icons.work_history_outlined, color: Colors.black54),
+                        hintStyle:
+                        TextStyle(fontSize: 14, color: Colors.black54),
+                        enabledBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        focusedBorder: OutlineInputBorder(
+                            borderSide: BorderSide(
+                                color: Color(0xff2BA4C8), width: 0.5)),
+                        isCollapsed: true,
+                        contentPadding:
+                        EdgeInsets.symmetric(vertical: 13, horizontal: 10),
                       ),
                     ),
                     const SizedBox(
@@ -245,10 +302,10 @@ class addDealerScreenState extends State<addDealerScreen> {
                           AgentModel agent = agents[0];
                           int res = await db.insertDataInTabl('''
                     INSERT INTO Pos_TblDealers 
-                    (StoreId,AgentID,RegionID,DealerIDSqlite,DealerName,Mobile,Address,Segel,TaxCard,Latitude,Longitude)
+                    (StoreId,AgentID,RegionID,DealerIDSqlite,DealerName,Mobile,Address,Segel,TaxCard,Latitude,Longitude,DealerOwner,DealerCat)
                     VALUES("${agents[0].branchID}","${agents[0].agentlID}","${agents[0].regionID}",${x},
                     "${NameController.text}","${PhoneController.text}","${AddressController.text}",
-                    "${CommercialRegisterController.text}","${TaxNumberController.text}","${context.read<GetLocationCubit>().selectedLocation.latitude}","${context.read<GetLocationCubit>().selectedLocation.longitude}") ''');
+                    "${CommercialRegisterController.text}","${TaxNumberController.text}","${context.read<GetLocationCubit>().selectedLocation.latitude}","${context.read<GetLocationCubit>().selectedLocation.longitude}","${dealerOwner.text}","${dealerCat.text}") ''');
                           print("/////////////////Dealer-Added//////////////");
                           AwesomeDialog(
                             context: context,

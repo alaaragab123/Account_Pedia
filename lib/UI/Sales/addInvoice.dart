@@ -1646,15 +1646,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                   )
                               ),
                               onPressed: () async {
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (BuildContext context) {
-                                    return const Center(
-                                      child: CircularProgressIndicator(backgroundColor: Colors.red,),
-                                    );
-                                  },
-                                );
+
                                 if (GlobalVariables.hdr.isNotEmpty &&
                                     GlobalVariables.dtl.isNotEmpty &&
                                     GlobalVariables.hdr[0].dealerId != null) {
@@ -1743,7 +1735,15 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                       .updateListProducts(
                                       GlobalVariables.dtl);*/
 
-
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (BuildContext context) {
+                                      return const Center(
+                                        child: CircularProgressIndicator(backgroundColor: Colors.red,),
+                                      );
+                                    },
+                                  );
                                   var checker_Connection_Mode =
                                   CacheHelper.getData(key: "ConnectionMode");
 
@@ -1797,10 +1797,10 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                         );
                                       }
                                       if (response[0]["Result"] == "O.K") {
-                                        int? result = await SQLiteDbProvider.db
-                                            .saveSalesInv(
-                                            hdr: GlobalVariables.hdr[0],
-                                            dtl: GlobalVariables.dtl);
+                                        // int? result = await SQLiteDbProvider.db
+                                        //     .saveSalesInv(
+                                        //     hdr: GlobalVariables.hdr[0],
+                                        //     dtl: GlobalVariables.dtl);
                                         await SQLiteDbProvider.db
                                             .updateListProducts(
                                             GlobalVariables.dtl);
@@ -2484,6 +2484,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                           TextField(
                               controller: controlerItemPrice,
                               textDirection: TextDirection.rtl,
+                              readOnly: CacheHelper.getData(key: "Change_Price") == true ? false : true,
                               showCursor: false,
                               keyboardType: TextInputType.number,
                               style: TextStyle(
@@ -2634,6 +2635,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                     fontFamily: "alex"
                                 ),
                                 controller: controlerDiscVal,
+                                readOnly: CacheHelper.getData(key: "AllowItemDiscount") == true ? false : true,
+
                                 textDirection: TextDirection.rtl,
                                 showCursor: false,
                                 keyboardType: TextInputType.number,
@@ -2685,6 +2688,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                   fontFamily: "alex"
                               ),
                               controller: controlerDiscPer,
+                              readOnly: CacheHelper.getData(key: "AllowItemDiscount") == true ? false : true,
+
                               showCursor: false,
                               keyboardType: TextInputType.number,
                               onTap: () =>

@@ -10,6 +10,7 @@ import 'package:pediaPOS/UI/Auth/About.dart';
 import 'package:pediaPOS/UI/Auth/connection_screen.dart';
 import 'package:pediaPOS/UI/Auth/login.dart';
 import 'package:pediaPOS/core/utils/network/cache_helper.dart';
+import 'package:pediaPOS/core/utils/network/sqlite.dart';
 import 'package:pediaPOS/theme/app_colors.dart';
 import 'package:provider/provider.dart';
 
@@ -240,16 +241,108 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
                         icon: Icons.exit_to_app,
                         text: 'تسجيل الخروج',
 
-                        onTap: () {
+                        onTap: () async{
                           CacheHelper.removeData(key: "User_ID");
+                          final localData = Provider.of<SQLiteDbProvider>(context,
+                              listen: false);
+                          await localData.clearUserPerm();
                           Navigator.pushReplacementNamed(
                               context, LoginScreen.route);
 
                           provider.listen();
+
                         })
                     : const SizedBox(
                         width: 0,
                       ),
+
+                SizedBox(height: 10,),
+
+                Padding(
+                  padding: const EdgeInsets.only(left: 0, right:10,bottom: 15),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      // const SizedBox(
+                      //   width: 50,
+                      // ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(0),
+                          child: AutoSizeText(
+                            'تاريخ الباك اند :',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14.5,
+                                fontFamily: "alex"
+                            ),
+                            maxLines: 1,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(0),
+                          child: AutoSizeText(
+                            CacheHelper.getData(key: "POSMobileUpdate_Nam") ?? '',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14.5,
+                                fontFamily: "alex"
+                            ),
+                            maxLines: 1,
+                          ),
+                        ),
+                      ),
+
+                    ],
+                  ),
+                ),
+
+                Padding(
+                  padding: const EdgeInsets.only(left: 0, right:10,bottom: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      // const SizedBox(
+                      //   width: 50,
+                      // ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(0),
+                          child: AutoSizeText(
+                            'تاريخ فيرجن الموبايل :',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14.5,
+                                fontFamily: "alex"
+                            ),
+                            maxLines: 1,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.all(0),
+                          child: AutoSizeText(
+                            '10-05-2025',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14.5,
+                                fontFamily: "alex"
+                            ),
+                            maxLines: 1,
+                          ),
+                        ),
+                      ),
+
+                    ],
+                  ),
+                ),
 
 
               ],

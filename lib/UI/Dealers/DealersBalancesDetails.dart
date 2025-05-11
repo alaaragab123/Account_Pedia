@@ -30,7 +30,8 @@ class _dealersBalancesState extends State<dealersBalances> {
   var controlerAllowCredit = TextEditingController();
   var controlerCreditPeriod = TextEditingController();
   var controlerCreditDays = TextEditingController();
-
+  var controlerDealerCat = TextEditingController();
+  var controlerDealerOwner = TextEditingController();
   @override
   void initState() {
     super.initState();
@@ -201,7 +202,8 @@ class _dealersBalancesState extends State<dealersBalances> {
                               controlerAllowCredit.text = dealerData[0].allowCredit.toString();
                               controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
                               controlerCreditDays.text = dealerData[0].creditDays.toString();
-
+                              controlerDealerCat.text = dealerData[0].dealerCat.toString();
+                              controlerDealerOwner.text = dealerData[0].dealerOwner.toString();
                             });
                           } else {
                             List<PosTblDealersModel> dealerData = await SQLiteDbProvider.db
@@ -227,6 +229,8 @@ class _dealersBalancesState extends State<dealersBalances> {
                               controlerAllowCredit.text = dealerData[0].allowCredit.toString();
                               controlerCreditPeriod.text = dealerData[0].creditPeriod.toString();
                               controlerCreditDays.text = dealerData[0].creditDays.toString();
+                              controlerDealerCat.text = dealerData[0].dealerCat.toString();
+                              controlerDealerOwner.text = dealerData[0].dealerOwner.toString();
                             });
                           }
 
@@ -268,6 +272,8 @@ class _dealersBalancesState extends State<dealersBalances> {
                             buildTableCell('السماح بالتعامل الأجل', isHeader: true),
                             buildTableCell('حد أقصى للتأخير', isHeader: true),
                             buildTableCell('عدد الأيام الأجل', isHeader: true),
+                            buildTableCell('فئة العميل', isHeader: true),
+                            buildTableCell('نشاط العميل', isHeader: true),
                           ],
                         ),
                         TableRow(
@@ -280,6 +286,8 @@ class _dealersBalancesState extends State<dealersBalances> {
                             buildTableCell(Allow),
                             buildTableCell(controlerCreditPeriod.text),
                             buildTableCell(controlerCreditDays.text),
+                            buildTableCell(controlerDealerCat.text),
+                            buildTableCell(controlerDealerOwner.text),
                           ],
                         ),
                       ],

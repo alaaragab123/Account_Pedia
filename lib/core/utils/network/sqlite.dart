@@ -32,6 +32,7 @@ import 'package:pediaPOS/core/utils/network/serviceshandler.dart';
 import 'package:pediaPOS/core/utils/network/sqlite_script.dart';
 import 'package:provider/provider.dart';
 import 'package:sqflite/sqflite.dart';
+import '../../../Data/Models/Store.dart';
 import '../../../Data/Models/unit_price.dart';
 import '../../../Data/Models/units.dart';
 import '../../../Globals/GlobalVariables.dart';
@@ -72,6 +73,8 @@ class SQLiteDbProvider extends ChangeNotifier {
       ProviderGeneralState(waiting: true);
   late ProviderGeneralState<List<PosTblDealersModel>> dealers =
       ProviderGeneralState(waiting: true);
+  late ProviderGeneralState<List<StoreModel>> stores=
+  ProviderGeneralState(waiting: true);
        late ProviderGeneralState<List<PosTblDealersModel>> Banks =
       ProviderGeneralState(waiting: true);
              late ProviderGeneralState<List<CompanyModel>> companymodeldata =
@@ -193,6 +196,49 @@ class SQLiteDbProvider extends ChangeNotifier {
     dealers = ProviderGeneralState(data: listDealers, hasData: true);
     notifyListeners();
   }
+
+  fillPosTblStores(String userID) async {
+    var conn = CacheHelper.getData(key: "Conn_str");
+
+    // استدعاء API لجلب بيانات المخازن
+    var response = await ServicesHandler().getService(
+      urlSuffix:
+      "select?proName=API_getStores&Params=[ { \"NUserID\": \"$userID\" } ]&Constr=$conn",
+    );
+
+    print("Stores Response: $response");
+
+    final db = await database;
+
+    // حذف جميع السجلات في الجدول قبل الإدخال
+    await db!.rawDelete("DELETE FROM Pos_TblStores");
+
+    List<StoreModel> listStores = [];
+
+    // بدء معاملة الإدخال
+    await db.transaction((txn) async {
+      for (var store in response) {
+        if (store != null) {
+          // إدخال البيانات في الجدول
+          await txn.insert(
+            'Pos_TblStores',
+            store,
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
+
+          // تحويل إلى موديل وإضافته إلى القائمة
+          StoreModel storeModel = StoreModel.fromJson(store);
+          listStores.add(storeModel);
+        }
+      }
+    });
+
+    // تحديث الحالة في الواجهة
+    setWaiting(stores);
+    stores = ProviderGeneralState(data: listStores, hasData: true);
+    notifyListeners();
+  }
+
 
   fillPosTblBanks(String companyID, String branchID, String userID) async {
     var conn = CacheHelper.getData(key: "Conn_str");
@@ -545,6 +591,36 @@ class SQLiteDbProvider extends ChangeNotifier {
     return listItemStocks[0].currentStock;
   }
 
+  Future<double> fillSCTblItemStocksOrderById(int branchID, int itemId) async {
+    var conn = CacheHelper.getData(key: "Conn_str");
+    var response = await ServicesHandler().getService(
+        urlSuffix:
+        "select?proName=API_GetItemBalance&Params=[  {   \"NbranchID\" : \"$branchID\",   \"NItemID\" : \"$itemId\"} ]&Constr=$conn");
+    // final db = await database;
+    //  print(response[0]);
+    List<SCTblItemStocksModel> listItemStocks = [];
+    response.forEach((itemStock) async {
+      if (itemStock != null) {
+        SCTblItemStocksModel tblItemStocksModel =
+        SCTblItemStocksModel.fromJson(itemStock);
+        //    print(tblItemStocksModel);
+        listItemStocks.add(tblItemStocksModel);
+        //   print(listItemStocks[0].currentStock);
+
+        notifyListeners();
+
+        return response[0];
+
+        //  await updateItemStock(itemId, branchID, listItemStocks[0].currentStock);
+      }
+    });
+    setWaiting(itemsStocks);
+    itemsStocks = ProviderGeneralState(data: listItemStocks, hasData: true);
+    notifyListeners();
+
+    return listItemStocks[0].currentStock??0;
+  }
+
   fillSCTblItemPrices(String companyID, String branchID, String userID) async {
     var conn = CacheHelper.getData(key: "Conn_str");
     var response = await ServicesHandler().getService(
@@ -617,6 +693,12 @@ class SQLiteDbProvider extends ChangeNotifier {
     final db = await database;
     return await db!.query('UserPerm');
   }
+
+  Future<void> clearUserPerm() async {
+    final db = await database;
+    await db!.delete('UserPerm');
+  }
+
   Future<List<Map<String, dynamic>>> getAllCompanyData() async {
     final db = await database;
     return await db!.query('companydata');
@@ -743,12 +825,30 @@ class SQLiteDbProvider extends ChangeNotifier {
     return results.map((e) => SCTblItemsModel.fromMap(e)).toList();
   }
 
+  Future<List<SCTblItemsModel>> getItemByNameOrder(String item) async {
+    final db = await database;
+    List<Map<String, dynamic>> results = await db!
+    // .query("SC_TblItems",where: 'ItemName like %?%',whereArgs: ['صف']);
+        .rawQuery(
+        "select * from SC_TblItems where (ItemName like '%$item%' or ItemCode like '%$item%') ;");
+    return results.map((e) => SCTblItemsModel.fromMap(e)).toList();
+  }
+
   Future<List<PosTblDealersModel>> getDealerByName(String dealer) async {
     final db = await database;
     List<Map<String, dynamic>> results = await db!.rawQuery(
         "select * from Pos_TblDealers where DealerName like '%$dealer%' or DealerCode like '%$dealer%';");
     return results.map((e) => PosTblDealersModel.fromJson(e)).toList();
   }
+
+
+  Future<List<StoreModel>> getStoresByName(String store) async {
+    final db = await database;
+    List<Map<String, dynamic>> results = await db!.rawQuery(
+        "select * from Pos_TblStores where StoreName like '%$store%' or StoreCode like '%$store%';");
+    return results.map((e) => StoreModel.fromJson(e)).toList();
+  }
+
     Future<List<PosTblDealersModel>> getBankByName(String dealer) async {
     final db = await database;
     List<Map<String, dynamic>> results = await db!.rawQuery(
@@ -859,6 +959,33 @@ class SQLiteDbProvider extends ChangeNotifier {
     left join SC_TblItemStocks on SC_TblItemStocks.ItemId=SC_TblItems.ItemId and (SC_TblItemStocks.BranshId=$branchID or SC_TblItemStocks.BranshId is null)
    inner JOIN SC_TblItem_Units as u2 on SC_TblItems.ItemID = u2.ItemId AND SC_TblItems.DevStockUnit = u2.UnitId
     WHERE     (SC_TblItems.ItemID = $itemID) and SC_TblItemStocks.CurrentStock > 0
+    Order by PriceOrder asc""");
+    print('abc -> $results');
+    return results.map((e) => FillSearchModel.fromJson(e)).toList();
+  }
+
+  Future<List<FillSearchModel>> getAllItemDataByIDOrder(
+      int itemID, int branchID, int dealerPriceListID,
+      [int barcodeUnitID = 0, int lang = 0]) async {
+    // var dealerPriceListID = 1003;
+    final db = await database;
+    List<Map<String, dynamic>> results = await db!.rawQuery("""
+        SELECT SC_TblItems.ItemID,case  when $lang = 1 then SC_TblUnits.UnitNameEn else SC_TblUnits.UnitNameAr end  as UnitName,
+    SC_TblItem_Units.ConvParm,SC_TblItems.DevSalUnit AS UnitId,SC_TblItems.AvregCost AS ItemPrice
+    , SC_TblItemPrices.ItemPrice1,
+     SC_TblItems.AvregCost as ItemPrice1M,
+     0 AS ItemPrice2,
+     0 AS ItemPrice3,Avregcost,
+    (CASE WHEN $dealerPriceListID <> 0 THEN $dealerPriceListID ELSE SC_TblItemPrices.PriceId END) AS PriceOrder
+    ,0 AS CurrentStock, u2.ConvParm as ConvParm_Stock , 0 as DiscVal
+    FROM SC_TblItems LEFT JOIN SC_TblItemPrices on SC_TblItems.ItemID = SC_TblItemPrices.ItemId and SC_TblItemPrices.PriceId =CASE WHEN $dealerPriceListID <> 0 THEN $dealerPriceListID ELSE SC_TblItemPrices.PriceId END
+    inner JOIN SC_TblItem_Units on
+    (case when $barcodeUnitID = 0 then SC_TblItems.DevSalUnit else $barcodeUnitID end) = SC_TblItem_Units.UnitId AND SC_TblItems.ItemID = SC_TblItem_Units.ItemId
+    inner JOIN
+    SC_TblUnits  on SC_TblUnits.UnitId = SC_TblItem_Units.UnitId  
+   
+   inner JOIN SC_TblItem_Units as u2 on SC_TblItems.ItemID = u2.ItemId AND SC_TblItems.DevStockUnit = u2.UnitId
+    WHERE     (SC_TblItems.ItemID = $itemID) 
     Order by PriceOrder asc""");
     print('abc -> $results');
     return results.map((e) => FillSearchModel.fromJson(e)).toList();

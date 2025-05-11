@@ -8,6 +8,8 @@ import 'package:pediaPOS/core/utils/network/serviceshandler.dart';
 import 'package:pediaPOS/core/utils/network/sqlite.dart';
 
 
+import '../Models/SQLiteModels/pos_tblcommodity_dtl_model.dart';
+import '../Models/SQLiteModels/pos_tblcommodity_model.dart';
 import '../Models/SQLiteModels/pos_tbldealers_model.dart';
 import '../Models/SQLiteModels/pos_tblsales_dtl_model.dart';
 import '../Models/SQLiteModels/pos_tblsales_model.dart';
@@ -80,6 +82,7 @@ class SalesData {
       rethrow;
     }
   }
+
   salesUpdate(List<PosTblSalesModel> hdr, List<PosTblSalesDtlModel> dtl) async {
     try {
       var conn = CacheHelper.getData(key: "Conn_str");
@@ -94,6 +97,21 @@ class SalesData {
     } catch (ex) {
       print(ex);
 
+      rethrow;
+    }
+  }
+
+  orderInsert(List<PosTblCommodityModel> hdrorder, List<PosTblCommodityDtlModel> dtlorder) async {
+    try {
+      var conn = CacheHelper.getData(key: "Conn_str");
+      List<PosTblDealersModel> dealers=await SQLiteDbProvider.db.getAllDealers();
+      var jsonhdr =(hdrorder.map((e) => e.toMap()).toList());
+      var jsondtl =(dtlorder.map((e) => e.toMap()).toList());
+      var jsondealers =(dealers.map((e) => e.toMap()).toList());
+      var response = await ServicesHandler().getServiceJSON(proName:"Api_In_Insert",params: {    'hdr' : jsonhdr,    'dtl' : jsondtl},constr:conn);
+      return response;
+    } catch (ex) {
+      print(ex);
       rethrow;
     }
   }

@@ -11,6 +11,7 @@ import 'package:pediaPOS/Data/Models/SQLiteModels/pr_TblTransMonyDtl.dart';
 import 'package:pediaPOS/Data/Provider/home_provider.dart';
 import 'package:pediaPOS/Data/Provider/user_provider.dart';
 import 'package:pediaPOS/Data/components/navigator.dart';
+import 'package:pediaPOS/UI/Commoditys/commodity.dart';
 import 'package:pediaPOS/UI/Dealers/DealersPage.dart';
 import 'package:pediaPOS/UI/Sales/return_invoice.dart';
 import 'package:pediaPOS/UI/TransMoney/addExpense.dart';
@@ -159,6 +160,11 @@ class HomeNewScreenState extends State<HomeNewScreen> {
         icons.add('assets/images/stock.png');
         screens.add(7);
       }
+      if (_data[0]["prmAddDisbursementGoods"] == "1") {
+        titlePages.add('طلب بضاعه');
+        icons.add('assets/images/stock.png');
+        screens.add(8);
+      }
     });
   }
 
@@ -282,6 +288,7 @@ class HomeNewScreenState extends State<HomeNewScreen> {
                                 user.userState.data!.defBransh.toString(),
                                 user.userState.data!.userID.toString(),
                               );
+
                               print("value of x$x");
 
                               await localData.fillDealersBalance(
@@ -580,7 +587,10 @@ class HomeNewScreenState extends State<HomeNewScreen> {
                                 user.userState.data!.defBransh.toString(),
                                 user.userState.data!.userID.toString(),
                               );
-
+                              var y = await localData.fillPosTblStores(
+                                user.userState.data!.userID.toString(),
+                              );
+                              print("value of x$y");
                               // إغلاق حوار التحميل
                               Navigator.of(context).pop();
 
@@ -1190,6 +1200,9 @@ class HomeNewScreenState extends State<HomeNewScreen> {
               break;
             case 7:
               AppNavigator.navigateTo(context, const priceOrderPage());
+              break;
+            case 8:
+              AppNavigator.navigateTo(context, const OrderScreen());
               break;
           }
         },
