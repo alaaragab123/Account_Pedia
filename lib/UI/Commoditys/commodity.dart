@@ -1507,6 +1507,8 @@ class OrderScreenState extends State<OrderScreen> {
                                             duration: Duration(seconds: 3),
                                           ),
                                         );
+
+
                                       } else {
                                         print('sales update online');
                                         Navigator.of(context).pop();
@@ -1525,6 +1527,7 @@ class OrderScreenState extends State<OrderScreen> {
                                         );
                                       }
                                       if (response[0]["Result"] == "O.K") {
+
                                         // int? result = await SQLiteDbProvider.db
                                         //     .saveSalesInv(
                                         //     hdr: GlobalVariables.hdrorder[0],
@@ -1569,6 +1572,9 @@ class OrderScreenState extends State<OrderScreen> {
                                       Navigator.of(context).pop();
                                       print(e);
                                     }
+
+                                    Navigator.of(context, rootNavigator: true).pop();
+
 
                                   }
 
