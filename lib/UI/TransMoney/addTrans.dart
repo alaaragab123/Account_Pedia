@@ -597,6 +597,15 @@ class addTransScreenState extends State<addTransScreen> {
                 CustomButon(
                   onTap: () async {
                     if (formKey.currentState?.validate() ?? false) {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          return const Center(
+                            child: CircularProgressIndicator(backgroundColor: Colors.red),
+                          );
+                        },
+                      );
                       var checker_Connection_Mode =
                       CacheHelper.getData(key: "ConnectionMode");
                       print(

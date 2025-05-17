@@ -328,7 +328,7 @@ class _NavigationDrawerState extends State<NavigationDrawer> {
                         child: Padding(
                           padding: const EdgeInsets.all(0),
                           child: AutoSizeText(
-                            '13-05-2025',
+                            '17-05-2025',
                             style: TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w400,

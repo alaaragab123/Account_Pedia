@@ -117,8 +117,13 @@ Future<File> generatePdfAndsendtowhatsappp(
   String str2 = '${321564825698523}';
   String str3 =
       formattedDate;
-  String str4 =
-      ' ${DataOfHdr?[0].dealerName.toString() ?? 0} SAR';
+  String str4;
+  try {
+    str4 = '${DataOfHdr![0].dealerName.toString()} SAR';
+  } catch (e) {
+    str4 = 'No Dealer SAR';
+  }
+
   String str5 = ' 0 ';
   List<int> seller = utf8.encode(str1);
   List<int> TRN = utf8.encode(str2);
@@ -129,13 +134,22 @@ Future<File> generatePdfAndsendtowhatsappp(
 
 
 
-  List<PosTblDealersModel> dealerdata;
-  if (DataOfHdr![0].dealerId == null || DataOfHdr[0].dealerId == 0) {
-    dealerdata =
-    await db.getDealerByIDSqlite(DataOfHdr[0].dealerIDSqlite.toString());
+  List<PosTblDealersModel>? dealerdata;
+  if (DataOfHdr != null && DataOfHdr!.isNotEmpty) {
+    final hdr = DataOfHdr![0];
+
+    if (hdr.dealerId == null || hdr.dealerId == 0) {
+      dealerdata = await db.getDealerByIDSqlite(hdr.dealerIDSqlite.toString());
+    } else {
+      dealerdata = await db.getDealerById(hdr.dealerId.toString());
+    }
+
   } else {
-    dealerdata = await db.getDealerById(DataOfHdr[0].dealerId.toString());
+    // هنا تعاملي مع الحالة: لا يوجد بيانات
+    print('⚠️ DataOfHdr is null or empty');
+    dealerdata = null; // أو قيمة افتراضية إذا كنت تحتاجينها
   }
+
   String formatDate(DateTime date) {
     final DateFormat formatter = DateFormat('dd/MM/yyyy'); // تنسيق التاريخ
     return formatter.format(date); // إرجاع التاريخ المنسق
@@ -164,7 +178,7 @@ Future<File> generatePdfAndsendtowhatsappp(
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                        padding: const pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.only(top: 8,bottom: 8),
                         child: pw.Text('استلمنا من السيد: ${agent.dealerName}', textDirection: pw.TextDirection.rtl,style: pw.TextStyle(fontSize: 10,fontWeight: FontWeight.bold)),
                       ),
 
@@ -215,7 +229,7 @@ Future<File> generatePdfAndsendtowhatsappp(
                   pw.TableRow(
                     children: [
                       pw.Padding(
-                        padding: const pw.EdgeInsets.all(8),
+                        padding: const pw.EdgeInsets.only(top: 8,bottom: 8),
                         child: pw.Text('مسئول البيع :  ${agentss.agentName}', textDirection: pw.TextDirection.rtl,style: pw.TextStyle(fontSize: 10,fontWeight: FontWeight.bold)),
                       ),
 
@@ -276,8 +290,8 @@ Future<File> generatePdfAndsendtowhatsappp(
 
 
 
-  return PdfApi.saveDocument(name: "${DataOfHdr![0].dealerName}.pdf", pdf: pdf);
-}
+  final fallbackName = "unknown_dealer.pdf";
+  return PdfApi.saveDocument(name: fallbackName, pdf: pdf);}
 
 Future<bool> generatePdfAndprint(
     {required List<PosTblTransMoneyDtlModel>? DataOfDtl,

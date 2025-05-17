@@ -243,6 +243,15 @@ class addExpenseScreenState extends State<addExpenseScreen> {
                 CustomButton(
                   onTap: () async {
                     if (formKey.currentState?.validate() ?? false) {
+                      showDialog(
+                        context: context,
+                        barrierDismissible: false,
+                        builder: (BuildContext context) {
+                          return const Center(
+                            child: CircularProgressIndicator(backgroundColor: Colors.red),
+                          );
+                        },
+                      );
                       var checker_Connection_Mode = CacheHelper.getData(key: "ConnectionMode");
                       bool result = await InternetConnectionChecker.instance.hasConnection;
 
@@ -260,7 +269,7 @@ class addExpenseScreenState extends State<addExpenseScreen> {
 
                           priceController.clear();
                           reportController.clear();
-
+                          Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('تمت العملية بنجاح'),
@@ -270,6 +279,7 @@ class addExpenseScreenState extends State<addExpenseScreen> {
                           );
                         } catch (e) {
                           print("Error in API: $e");
+                          Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('لم تتم العملية'),
@@ -289,7 +299,7 @@ class addExpenseScreenState extends State<addExpenseScreen> {
 
                           priceController.clear();
                           reportController.clear();
-
+                          Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('تمت العملية بنجاح'),
@@ -299,6 +309,7 @@ class addExpenseScreenState extends State<addExpenseScreen> {
                           );
                         } catch (e) {
                           print("Error in saving to DB: $e");
+                          Navigator.pop(context);
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('لم تتم العملية'),

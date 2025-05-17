@@ -291,6 +291,15 @@ class addDealerScreenState extends State<addDealerScreen> {
                       Height: 47,
                       text: " حفظ ",
                       onTap: () async {
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (BuildContext context) {
+                            return const Center(
+                              child: CircularProgressIndicator(backgroundColor: Colors.red),
+                            );
+                          },
+                        );
                         var agents = await SQLiteDbProvider.db.getAgent();
                         var x = await SQLiteDbProvider.db.getDealerSqlId();
 
@@ -307,6 +316,8 @@ class addDealerScreenState extends State<addDealerScreen> {
                     "${NameController.text}","${PhoneController.text}","${AddressController.text}",
                     "${CommercialRegisterController.text}","${TaxNumberController.text}","${context.read<GetLocationCubit>().selectedLocation.latitude}","${context.read<GetLocationCubit>().selectedLocation.longitude}","${dealerOwner.text}","${dealerCat.text}") ''');
                           print("/////////////////Dealer-Added//////////////");
+                          Navigator.pop(context);
+
                           AwesomeDialog(
                             context: context,
                             width: double.infinity,

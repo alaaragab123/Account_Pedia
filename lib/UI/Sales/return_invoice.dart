@@ -1674,6 +1674,16 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                     calc();
                                   });
 
+                                  showDialog(
+                                    context: context,
+                                    barrierDismissible: false,
+                                    builder: (BuildContext context) {
+                                      return const Center(
+                                        child: CircularProgressIndicator(backgroundColor: Colors.red,),
+                                      );
+                                    },
+                                  );
+
                                   var checker_Connection_Mode =
                                   CacheHelper.getData(key: "ConnectionMode");
 
