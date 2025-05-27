@@ -1,4 +1,5 @@
 import 'package:awesome_dialog/awesome_dialog.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lottie/lottie.dart';
@@ -103,7 +104,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                   itemBuilder: (context, index) {
                     final bill = billsList[index];
                     return Card(
-                      color: Color(0xFF627A9D),
+                      color: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.only(
                           bottomLeft: Radius.circular(30),
@@ -113,27 +114,18 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                       EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
                       elevation: 4,
                       child: ListTile(
+                        shape: RoundedRectangleBorder(
+                          side: BorderSide(width: 2,color: Color(0xFF627A9D)),
+                          borderRadius: BorderRadius.only(
+                            bottomLeft: Radius.circular(30),
+                          ),
+                        ),
                         onTap: () async {
-                          GlobalVariables.hdr = [bill];
-                          print(bill);
-
-                          if(state is GetOfflineBills){
-                            GlobalVariables.dtl =await SQLiteDbProvider.db
-                                .getDtlDataById(serialIdSqlite: bill.serialIdSqlite);
-                            print(GlobalVariables.dtl);
-                            Navigator.of(context).push(
-                                MaterialPageRoute(builder: (context) => AddInvoiceScreen()));
-                          }else{
-                            context.read<EditSalesCubit>().getOnlineBillsDetails(
-                              billId: bill.serialID!,
-                            );
-                          }
-
 
                         },
 
                         trailing: CacheHelper.getData(key: 'prmAddReturnSales') == true ? IconButton(
-                          icon: Icon(Icons.backspace_outlined, color: Colors.white),
+                          icon: Icon(Icons.keyboard_tab_outlined, color: Colors.green),
                           onPressed: () async {
                             GlobalVariables.hdrReturn = [bill];
                             print(bill);
@@ -166,7 +158,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                             },
                             child: IconButton(
                               icon: Icon(Icons.delete_outline,
-                                  size: 25, color: Colors.white),
+                                  size: 25, color: Colors.red),
                               onPressed: () {
                                 state is GetOfflineBills ?  _deleteOfflineInvoice (billId:  bill.serialIdSqlite ) :  _deleteOnlineInvoice(billId:  bill.serialUser! );
                               },
@@ -175,7 +167,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                         title: Text(
                           textDirection: TextDirection.rtl,
                           ' رقم الفاتورة : ${bill.serialUser ?? bill.serialIdSqlite }',
-                          style: TextStyle(fontSize: 13.5, color: Colors.white),
+                          style: TextStyle(fontSize: 13.5, color: Colors.black),
                         ),
                         subtitle: Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
@@ -184,20 +176,43 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                               textDirection: TextDirection.rtl,
                               ' اسم العميل : ${bill.dealerName ?? ''}',
                               style:
-                              TextStyle(fontSize: 13.5, color: Colors.white),
+                              TextStyle(fontSize: 13.5, color: Colors.black),
                             ),
                             Text(
                               textDirection: TextDirection.rtl,
                               "اجمالي السعر: ${bill.docNetPrice ?? ''}",
                               style:
-                              TextStyle(fontSize: 13.5, color: Colors.white),
+                              TextStyle(fontSize: 13.5, color: Colors.black),
                             ),
                             Text(
                               textDirection: TextDirection.rtl,
                               "تاريخ الفاتورة: ${bill.docDate!.substring(0, 10) ?? ''}",
                               style:
-                              TextStyle(fontSize: 13.5, color: Colors.white),
+                              TextStyle(fontSize: 13.5, color: Colors.black),
                             ),
+                            Center(
+                              child: IconButton(
+                                icon: Icon(Icons.edit_note, color: Colors.blue,size: 30,),
+                                onPressed: () async {
+                                  GlobalVariables.hdr = [bill];
+                                  print(bill);
+
+                                  if(state is GetOfflineBills){
+                                    GlobalVariables.dtl =await SQLiteDbProvider.db
+                                        .getDtlDataById(serialIdSqlite: bill.serialIdSqlite);
+                                    print(GlobalVariables.dtl);
+                                    Navigator.of(context).push(
+                                        MaterialPageRoute(builder: (context) => AddInvoiceScreen()));
+                                  }else{
+                                    context.read<EditSalesCubit>().getOnlineBillsDetails(
+                                      billId: bill.serialID!,
+                                    );
+                                  }
+
+
+                                },
+                              ),
+                            )
                           ],
                         ),
                       ),

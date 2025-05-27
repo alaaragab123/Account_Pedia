@@ -32,6 +32,7 @@ import 'package:pediaPOS/bluetooth_module/blue_tooth_scanner.dart';
 import 'package:pediaPOS/core/utils/network/cache_helper.dart';
 import 'package:pediaPOS/core/utils/network/sqlite.dart';
 import 'package:pediaPOS/myjob/item_design_begin.dart';
+import 'package:provider/provider.dart';
 
 // import 'package:rflutter_alert/rflutter_alert.dart';
 // import 'package:provider/provider.dart';
@@ -50,6 +51,7 @@ import '../../Data/Models/SQLiteModels/sc_tblitems_model.dart';
 import '../../Data/Models/agent_model.dart';
 
 // import '../../Data/Provider/user_provider.dart';
+import '../../Data/Provider/user_provider.dart';
 import '../../Globals/GlobalVariables.dart';
 import '../../core/utils/shared_widgets/confirmation_dialog.dart';
 import '../Pdf/New_GeneratePdf.dart';
@@ -534,6 +536,17 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                               GlobalVariables.hdr[0].dealerName =
                                   dealer.dealerName;
                             });
+
+                            // تحدثي الرصيد من السيرفر وتحفظيه محليًا
+                            final user =
+                            Provider.of<UserProvider>(context, listen: false);
+                            await user.getUserprofile();
+                            await SQLiteDbProvider.db
+                                .editDealersBalanceByIdFromServer(
+                                user.userState.data!.defCompany.toString()
+                                ,
+                                1,
+                                dealer.dealerCode);
                           },
                         ),
                       ),
@@ -1544,6 +1557,17 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                             GlobalVariables.defaultPriceId =
                                                 dealer.priceListID;
                                           });
+
+                                          // تحدثي الرصيد من السيرفر وتحفظيه محليًا
+                                          final user =
+                                          Provider.of<UserProvider>(context, listen: false);
+                                          await user.getUserprofile();
+                                          await SQLiteDbProvider.db
+                                              .editDealersBalanceByIdFromServer(
+                                              user.userState.data!.defCompany.toString()
+                                              ,
+                                              1,
+                                              dealer.dealerCode);
                                         },
                                       ),
                                     ),
@@ -1672,11 +1696,11 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
 
 
                                     creditLimit= dealerBalance[0].creditLimit;
-                                    allowCredit=dealerData[0].allowCredit = false;
+                                    // allowCredit=dealerData[0].allowCredit = false;
                                     print('/////${dealerData[0]
                                         .allowCredit}/////////');
                                   }
-                                  if (GlobalVariables.hdr[0].payKind == 5 && allowCredit) {
+                                  if (GlobalVariables.hdr[0].payKind == 5 && dealerData[0].allowCredit == false) {
 
                                     showDialog(
                                       context: context,

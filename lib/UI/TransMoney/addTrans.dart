@@ -674,6 +674,7 @@ class addTransScreenState extends State<addTransScreen> {
                           priceController.clear();
                           invoiceNumController.clear();
                           commentController.clear();
+                          Navigator.of(context, rootNavigator: true).pop();
 
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -858,6 +859,8 @@ class addTransScreenState extends State<addTransScreen> {
                           priceController.clear();
                           invoiceNumController.clear();
                           commentController.clear();
+                          Navigator.of(context, rootNavigator: true).pop();
+
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
                               content: Text('تمت العميل بنجاح'),

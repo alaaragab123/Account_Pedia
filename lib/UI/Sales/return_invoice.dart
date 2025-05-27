@@ -214,7 +214,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
             GlobalVariables.hdrReturn.isEmpty ||
                 (GlobalVariables.hdrReturn.isNotEmpty &&
                     GlobalVariables.hdrReturn[0].serialID == 0)
-                ? "مرتجع المبيعات"
+                ? "مرتجع مبيعات حر"
                 : "مرتجع مبيعات رقم ${GlobalVariables.hdrReturn[0]
                 .serialUser}",
             style: TextStyle(
