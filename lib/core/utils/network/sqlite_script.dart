@@ -7,7 +7,7 @@ class SqliteScript {
     'CREATE TABLE SC_TblUnits (UnitId INTEGER,UnitNameAr TEXT,UnitNameEn TEXT)',
     'CREATE TABLE Pos_TblBarcodeDtl (unitId INTEGER,itemId INTEGER,barcode TEXT,codeDtl TEXT)',
     'CREATE TABLE Pos_TblAgent (AgentDirc INTEGER,AgentName TEXT , AgentType INTEGER, MainAgentId INTEGER, CompanyId INTEGER, BranchID INTEGER, RegionID INTEGER, UserID INTEGER, BoxAcc INTEGER, GlRefID INTEGER,  AgentlID INTEGER,  SuperVID INTEGER, VizaID INTEGER,stock_balance  REAL)',
-    'CREATE TABLE SC_TblItemPrices (ItemId INTEGER,BranshId INTEGER,PriceId INTEGER,ItemPrice1 NUMERIC,ItemDisc1 NUMERIC,AddPrice NUMERIC)',
+    'CREATE TABLE SC_TblItemPrices (ItemId INTEGER,BranshId INTEGER,PriceId INTEGER,ItemPrice1 NUMERIC,ItemDisc1 NUMERIC,AddPrice NUMERIC,ItemPrice2 NUMERIC,ItemDisc2 NUMERIC,ItemPrice3 NUMERIC,ItemDisc3 NUMERIC)',
      'CREATE TABLE Pos_TblDealers (DealerID INTEGER, StoreId INTEGER, DealerCode TEXT, DealerName TEXT, GlRefID INTEGER, GlRefCode TEXT, DealerCat TEXT, SalPriceID INTEGER, PriceListID INTEGER, AllowCredit INTEGER, CreditLimit NUMERIC, AgentID INTEGER, RegionID INTEGER, Mobile TEXT, Address TEXT, Segel TEXT, TaxCard TEXT, DealerIDSqlite INTEGER,CreditPeriod INTEGER, CreditDays INTEGER, Longitude TEXT, Latitude TEXT, DealerOwner TEXT)',
     'CREATE TABLE Pos_TblStores (StoreID INTEGER,StoreCode TEXT, StoreName TEXT)',
 

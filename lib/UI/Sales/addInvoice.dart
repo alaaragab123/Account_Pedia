@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:io';
 
 //import 'package:awesome_dialog/awesome_dialog.dart';
+import 'package:awesome_dialog/awesome_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_barcode_scanner/flutter_barcode_scanner.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,6 +16,7 @@ import 'package:internet_connection_checker/internet_connection_checker.dart';
 
 //import 'package:my_car_wash/screens/bluetooth_screen_3.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/pos_prices_model.dart';
+import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitem_units_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitemprices_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitemstocks_model.dart';
 import 'package:pediaPOS/Data/Models/dealersBalance_model.dart';
@@ -83,6 +85,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
     print("++++++++++++++++++++++++++++++++++++");
 
     pos_prices_data = await SQLiteDbProvider.db.getPosPriceData();
+
     print(pos_prices_data);
     if (GlobalVariables.defaultPriceId == 0) {
       GlobalVariables.defaultPriceId = pos_prices_data[0].priceId;
@@ -131,6 +134,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
   }
 
   late PosPricesModel? selectedPriceModel;
+  SCTblItemUnitsModel? selectedUnitsModel;
+
   late int PriceSaleIdOfDealerSelected = 0;
 
   List<DropdownMenuEntry<PosPricesModel>> getDropdownMenuItems() {
@@ -183,6 +188,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
   }
 
   late List<PosPricesModel> pos_prices_data;
+  late List<SCTblItemUnitsModel> pos_Units_data;
+
   late List<DropdownMenuEntry<PosPricesModel>> dropdownLenth;
   PayKind? _payKind;
   bool? paykindchecker;
@@ -1081,7 +1088,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
 
   Widget getGesture(int index, Widget x) {
     return GestureDetector(
-      onTap: () {
+      onTap: () async{
         controlerItemPrice.text =
             GlobalVariables.dtl[index].itemPrice.toString();
         controlerQuantity.text = GlobalVariables.dtl[index].quantity.toString();
@@ -1091,7 +1098,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
         controlerDiscPer.text = GlobalVariables.dtl[index].discPDtl.toString();
         controlerNote.text = GlobalVariables.dtl[index].salesDtlNote.toString();
         controlerPriceId.text = GlobalVariables.dtl[index].priceID.toString();
-
+        pos_Units_data = await SQLiteDbProvider.db.getItemUnitsData(GlobalVariables.dtl[index].itemId);
         showDialog(
           context: context,
           builder: (BuildContext context) =>
@@ -1113,6 +1120,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
         PosTblSalesModel hdr = GlobalVariables.hdr[0];
         controlerTotal.text = hdr.docTotal.toString();
         controlerDisc.text = hdr.discP.toString();
+        controlerDisv.text = hdr.discV.toString();
+
         controlerPaid.text = hdr.monyCash.toString();
         controlerRest.text = (hdr.docNetPrice - hdr.monyCash).toString();
         controlerDealerName.text = hdr.dealerName;
@@ -1276,7 +1285,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                           children: [
                                             const Text(
                                               textDirection: TextDirection.rtl,
-                                              "الخصم",
+                                              "الخصم نسبة",
                                               style: TextStyle(
                                                   fontFamily: "alex",
                                                   fontSize: 13),),
@@ -1313,6 +1322,78 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                                   decoration: InputDecoration(
                                                       prefixIcon: Icon(
                                                           Icons.percent),
+                                                      isCollapsed: true,
+                                                      contentPadding: EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 10,
+                                                          horizontal: 5),
+                                                      enabledBorder: OutlineInputBorder(
+                                                          borderSide: BorderSide(
+                                                              color: Colors
+                                                                  .black54,
+                                                              width: 0.5)
+                                                      ),
+                                                      focusedBorder: OutlineInputBorder(
+                                                          borderSide: BorderSide(
+                                                              color: Colors
+                                                                  .black54,
+                                                              width: 0.5)
+
+                                                      )
+
+                                                  ),
+
+                                                ),
+                                                onFocusChange: (hasFocus) {
+                                                  if (hasFocus == false) {
+                                                    FocusScope.of(context)
+                                                        .unfocus();
+                                                    calc();
+                                                  }
+                                                },
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              height: 20.0,
+                                            ),
+                                            const Text(
+                                              textDirection: TextDirection.rtl,
+                                              "الخصم قيمة",
+                                              style: TextStyle(
+                                                  fontFamily: "alex",
+                                                  fontSize: 13),),
+                                            const SizedBox(
+                                              height: 12.0,
+                                            ),
+
+                                            Container(
+                                              child: Focus(
+                                                child: TextField(
+                                                  controller: controlerDisv,
+                                                  textDirection: TextDirection
+                                                      .rtl,
+                                                  showCursor: false,
+                                                  style: TextStyle(
+                                                      fontFamily: "alex",
+                                                      fontSize: 13),
+                                                  keyboardType: TextInputType
+                                                      .number,
+                                                  onTap: () =>
+                                                  controlerDisv.selection =
+                                                      TextSelection(
+                                                          baseOffset: 0,
+                                                          extentOffset: controlerDisv
+                                                              .value.text
+                                                              .length),
+                                                  onChanged: (text) {
+                                                    setState(() {
+                                                      GlobalVariables.hdr[0]
+                                                          .discV =
+                                                          double.parse(text);
+                                                    });
+                                                  },
+                                                  decoration: InputDecoration(
+
                                                       isCollapsed: true,
                                                       contentPadding: EdgeInsets
                                                           .symmetric(
@@ -1640,6 +1721,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                 setState(() {
                                   GlobalVariables.hdr[0].discP =
                                       double.parse(controlerDisc.text);
+                                  GlobalVariables.hdr[0].discV =
+                                      double.parse(controlerDisv.text);
                                   GlobalVariables.hdr[0].monyCash =
                                       double.parse(controlerPaid.text);
                                   GlobalVariables.hdr[0].note =
@@ -1700,53 +1783,61 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                                     print('/////${dealerData[0]
                                         .allowCredit}/////////');
                                   }
-                                  if (GlobalVariables.hdr[0].payKind == 5 && dealerData[0].allowCredit == false) {
 
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return AlertDialog(
-                                          title: Text("تنبيه"),
-                                          content: Text("لا يوجد لك سماحية التعامل بالاجل "),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                              },
-                                              child: Text("موافق"),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                    return; //
-                                  }
-                                  else if (GlobalVariables.hdr[0].payKind == 5 && (currentBalance + rest) > creditLimit) {
+                                  if (GlobalVariables.hdr.isNotEmpty && dealerData.isNotEmpty) {
+                                    if (GlobalVariables.hdr[0].payKind == 5 && dealerData[0].allowCredit == false) {
 
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext context) {
-                                        return AlertDialog(
-                                          title: Text("تنبيه"),
-                                          content: Text("لا يمكن إنشاء الفاتورة اجل لان الرصيد الحالي للعميل يتجاوز الحد الائتماني."),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                              },
-                                              child: Text("موافق"),
-                                            ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                    return; //
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return AlertDialog(
+                                            title: Text("تنبيه"),
+                                            content: Text("لا يوجد لك سماحية التعامل بالاجل "),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                },
+                                                child: Text("موافق"),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                      return; //
+                                    }
+                                    else if (GlobalVariables.hdr[0].payKind == 5 && creditLimit != 0 && (currentBalance + rest) > creditLimit) {
+
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return AlertDialog(
+                                            title: Text("تنبيه"),
+                                            content: Text("لا يمكن إنشاء الفاتورة اجل لان الرصيد الحالي للعميل يتجاوز الحد الائتماني."),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                },
+                                                child: Text("موافق"),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                      return; //
+                                    }
                                   }
+
+
+
                                   setState(() {
                                     GlobalVariables.hdr[0].docTotal =
                                         double.parse(controlerTotal.text);
                                     GlobalVariables.hdr[0].discP =
                                         double.parse(controlerDisc.text);
+                                    GlobalVariables.hdr[0].discV =
+                                        double.parse(controlerDisv.text);
                                     GlobalVariables.hdr[0].monyCash =
                                         double.parse(controlerPaid.text);
                                     GlobalVariables.hdr[0].note =
@@ -2342,6 +2433,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
   var controlerNote = TextEditingController();
   var controlerTotal = TextEditingController();
   var controlerDisc = TextEditingController();
+  var controlerDisv = TextEditingController();
+
   var controlerPaid = TextEditingController();
   var controlerRest = TextEditingController();
   var controlerHdrNote = TextEditingController();
@@ -2467,24 +2560,70 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                           const SizedBox(
                             height: 12.0,
                           ),
-                          Container(
-                              height: 42,
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 10, horizontal: 5),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.black54, width: 0.5),
-                                borderRadius: const BorderRadius.all(
-                                    Radius.circular(
-                                        5.0) //                 <--- border radius here
-                                ),
-                              ),
-                              child: Text(
-                                textDirection: TextDirection.rtl,
-                                GlobalVariables.dtl[index].unitName,
-                                style: TextStyle(
-                                    fontFamily: "alex", fontSize: 13),)),
+                          // Container(
+                          //     height: 42,
+                          //     width: double.infinity,
+                          //     padding: const EdgeInsets.symmetric(
+                          //         vertical: 10, horizontal: 5),
+                          //     decoration: BoxDecoration(
+                          //       border: Border.all(
+                          //           color: Colors.black54, width: 0.5),
+                          //       borderRadius: const BorderRadius.all(
+                          //           Radius.circular(
+                          //               5.0) //                 <--- border radius here
+                          //       ),
+                          //     ),
+                          //     child: Text(
+                          //       textDirection: TextDirection.rtl,
+                          //       GlobalVariables.dtl[index].unitName,
+                          //       style: TextStyle(
+                          //           fontFamily: "alex", fontSize: 13),)),
+                      DropdownButtonFormField<SCTblItemUnitsModel>(
+                        value: selectedUnitsModel ?? pos_Units_data.first,
+                        onChanged: (SCTblItemUnitsModel? newValue) async {
+                          setState(() {
+                            selectedUnitsModel = newValue;
+                            //  print("value ${GlobalVariables.dtl[index].itemId}");
+
+                            GlobalVariables.dtl[index].unitId = newValue!.unitId;
+
+
+                          });
+                          x = await SQLiteDbProvider.db.getItemPriceByUnitId(
+                              selectedPriceModel!.priceId,
+                              GlobalVariables.dtl[index].itemId,newValue!.recId);
+                          setState(() {
+                            if(newValue.recId == 1){
+                            GlobalVariables.dtl[index].itemPrice = x[0].itemPrice1;
+                            controlerItemPrice.text = x[0].itemPrice1.toString();
+                            }
+                            else if(newValue.recId == 2){
+                              GlobalVariables.dtl[index].itemPrice = x[0].itemPrice2;
+                              controlerItemPrice.text = x[0].itemPrice2.toString();
+                            }
+                            else if(newValue.recId == 3){
+                              GlobalVariables.dtl[index].itemPrice = x[0].itemPrice3;
+                              controlerItemPrice.text = x[0].itemPrice3.toString();
+                            }
+                            GlobalVariables.dtl[index].convParm = newValue.convParm;
+
+                            ischange = true;
+
+
+
+                          });
+                        },
+                        items: pos_Units_data.map((SCTblItemUnitsModel priceUnits) {
+                          return DropdownMenuItem<SCTblItemUnitsModel>(
+                            value: priceUnits,
+                            child: Text(
+                              priceUnits.unitName,
+                              style: TextStyle(fontSize: 13.5, fontFamily: "alex"),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+
                         ],
                       ),
                     ),
@@ -2856,13 +2995,60 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5))),
                 onPressed: () async {
+                  // لو الكمية أكبر من الرصيد
+                  if (GlobalVariables.dtl[index].stockQuantity > 0 &&
+                      GlobalVariables.dtl[index].quantity > GlobalVariables.dtl[index].stockQuantity) {
+                    AwesomeDialog(
+                      context: context,
+                      width: double.infinity,
+                      dialogType: DialogType.error, // خليه error عشان تنبيه
+                      animType: AnimType.rightSlide,
+                      btnOkColor: const Color(0xff5D8AA8),
+                      body: Padding(
+                        padding: EdgeInsets.only(top: 25),
+                        child: Text(
+                          'عميلنا العزيز، الكمية المطلوبة أكبر من الرصيد الموجود في المخزن.\nبرجاء تقليل الكمية.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontFamily: "alex",
+                              color: Color.fromARGB(255, 83, 82, 82)),
+                        ),
+                      ),
+                      title: '',
+                      btnOk: TextButton(
+                        onPressed: () {
+                          setState(() {
+                            GlobalVariables.dtl[index].quantity = 1;
+                            controlerQuantity.text = '1';
+                          });
+                          Navigator.of(context).pop(); // يقفل الديالوج
+                        },
+                        style: TextButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5)),
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                          backgroundColor: Color(0xff00957b),
+                        ),
+                        child: Text(
+                          "موافق",
+                          style: TextStyle(
+                              fontSize: 15.5,
+                              fontFamily: "alex",
+                              fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                      desc: '',
+                    ).show();
+
+                    return; // عشان ميكملش تنفيذ الكود بعد كده
+                  }
                   setState(() {
-                    if (ischange) {
-                      GlobalVariables.dtl[index].itemPrice = x[0].itemPrice1;
-                    } else {
+
                       GlobalVariables.dtl[index].itemPrice =
                           double.parse(controlerItemPrice.text);
-                    }
+
 
                     // Updating PayKind in one place
                     if (_payKind == PayKind.cash) {
@@ -2884,7 +3070,8 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
                   // Close the dialog
                   Navigator.of(context).pop();
 
-                  print(GlobalVariables.hdr[0].docNetPrice);
+                  print("${GlobalVariables.hdr[0].docNetPrice}كككككككك");
+
                 }
                 ,
                 child: const Text('متابعة', style: TextStyle(
@@ -3124,7 +3311,7 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
     double totItemDisc = 0;
     for (var i = 0; i < GlobalVariables.dtl.length; i++) {
       GlobalVariables.dtl[i].totDiscDtl =
-          ((GlobalVariables.dtl[i].discPDtl * netTot) / 100) +
+          ((GlobalVariables.dtl[i].discPDtl * GlobalVariables.dtl[i].totalPrice) / 100) +
               GlobalVariables.dtl[i].discvDtl;
       totItemDisc += GlobalVariables.dtl[i].totDiscDtl;
     }
@@ -3134,8 +3321,13 @@ class AddInvoiceScreenState extends State<AddInvoiceScreen> {
           serialIdSqlite: await SQLiteDbProvider.db.getMaxCode(2)));
     }
     GlobalVariables.hdr[0].docTotal = netTot;
-    GlobalVariables.hdr[0].docNetPrice =
-        (netTot - (netTot * GlobalVariables.hdr[0].discP / 100)) - totItemDisc;
+    // GlobalVariables.hdr[0].docNetPrice =
+    // (GlobalVariables.hdr[0].discP != 0 || GlobalVariables.hdr[0].discP == "" || GlobalVariables.hdr[0].discP == null)
+    //     ? (netTot - (netTot * GlobalVariables.hdr[0].discP / 100))
+    //     : (netTot - GlobalVariables.hdr[0].discV);
+    GlobalVariables.hdr[0].docNetPrice = (GlobalVariables.hdr[0].discP != 0.0 || GlobalVariables.hdr[0].discP == "" || GlobalVariables.hdr[0].discP == null) ?
+        (netTot - (netTot * GlobalVariables.hdr[0].discP / 100)) - totItemDisc : ((netTot - (netTot * GlobalVariables.hdr[0].discP / 100)) - totItemDisc - GlobalVariables.hdr[0].discV);
+
     int x = GlobalVariables.hdr[0].docNetPrice.toInt();
     int? y = int.tryParse(GlobalVariables.hdr[0].docNetPrice
         .toStringAsFixed(2)

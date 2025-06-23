@@ -606,8 +606,7 @@ class addTransScreenState extends State<addTransScreen> {
                           );
                         },
                       );
-                      var checker_Connection_Mode =
-                      CacheHelper.getData(key: "ConnectionMode");
+                      var checker_Connection_Mode = CacheHelper.getData(key: "ConnectionMode");
                       print(
                           "checker_Connection_Mode_Value=====$checker_Connection_Mode");
                       print(
@@ -622,7 +621,7 @@ class addTransScreenState extends State<addTransScreen> {
                       //    print("Value Of Result = $result");
 
                       bool isConnected = await InternetConnectionChecker.instance.hasConnection;
-                      if (isConnected == true) {
+                      if(isConnected == true && checker_Connection_Mode == true){
 
                         //======================================//
                         try {

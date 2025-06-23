@@ -124,9 +124,8 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
 
                         },
 
-                        trailing: CacheHelper.getData(key: 'prmAddReturnSales') == true ? IconButton(
-                          icon: Icon(Icons.keyboard_tab_outlined, color: Colors.green),
-                          onPressed: () async {
+                        trailing: CacheHelper.getData(key: 'prmAddReturnSales') == true  && CacheHelper.getData(key: "ConnectionMode") == true ?     GestureDetector(
+                          onTap: () async {
                             GlobalVariables.hdrReturn = [bill];
                             print(bill);
 
@@ -144,7 +143,79 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                               );
                             }
                           },
-                        ) : Text(''),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(height: 4),
+
+                              Icon(Icons.keyboard_tab_outlined, color: Colors.green),
+                              SizedBox(height: 4),
+                              Text(
+                                "مرتجع",
+                                style: TextStyle(color: Colors.green, fontSize: 12),
+                              ),
+                              SizedBox(height: 4),
+
+                            ],
+                          ),
+                        ) : GestureDetector(
+                          child: Column(
+                            children: [
+                              SizedBox(height: 4),
+                              Icon(Icons.keyboard_tab_outlined, color: Colors.green),
+                              SizedBox(height: 4),
+                              Text(
+                                "مرتجع",
+                                style: TextStyle(color: Colors.green, fontSize: 12),
+                              ),
+                              SizedBox(height: 4),
+                            ],
+
+                          ),
+                          onTap: ()async{
+                            AwesomeDialog(
+                              context: context,
+                              width: double.infinity,
+                              dialogType: DialogType.warning,
+                              animType: AnimType.rightSlide,
+                              btnCancelColor: const Color(0xffBF4F51),
+                              btnOkColor: const Color(0xff5D8AA8),
+                              body: Padding(
+                                padding: EdgeInsets.only(top: 25),
+                                child: Text(
+                                  'لا يوجد مرتجع بيع في حالة الاوفلاين',
+                                  style: TextStyle(
+                                      fontSize: 15,
+                                      fontFamily: "alex",
+                                      color: Color.fromARGB(255, 83, 82, 82)),
+                                ),
+                              ),
+                              title: '',
+                              btnOk: TextButton(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                },
+                                style: TextButton.styleFrom(
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(5)),
+                                  foregroundColor: Colors.white,
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 8, horizontal: 16),
+                                  backgroundColor: Color(0xff00957b),
+                                ),
+                                child: Text(
+                                  "OK",
+                                  style: TextStyle(
+                                      fontSize: 15.5,
+                                      fontFamily: "alex",
+                                      fontWeight: FontWeight.w500),
+                                ),
+                              ),
+                              desc: '',
+                              btnOkOnPress: () {},
+                            ).show();
+                        },
+                        ),
 
                         leading:
                         CacheHelper.getData(key: 'prmDeleteSales') == true
@@ -156,11 +227,23 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                     .getOnlineBills();
                               }
                             },
-                            child: IconButton(
-                              icon: Icon(Icons.delete_outline,
-                                  size: 25, color: Colors.red),
-                              onPressed: () {
-                                state is GetOfflineBills ?  _deleteOfflineInvoice (billId:  bill.serialIdSqlite ) :  _deleteOnlineInvoice(billId:  bill.serialUser! );
+                            child: GestureDetector(
+                              child: Column(
+                                children: [
+                                  SizedBox(height: 4),
+                                  Icon(Icons.delete_outline, size: 25, color: Colors.red),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    "حذف",
+                                    style: TextStyle(color: Colors.red, fontSize: 12),
+                                  ),
+                                  SizedBox(height: 4),
+                                ],
+                              ),
+                              onTap: ()async{
+
+                                print("serialID: ${bill.serialID}, serialUser: ${bill.serialUser}");
+                                state is GetOfflineBills ?  _deleteOfflineInvoice (billId:  bill.serialIdSqlite ) :  _deleteOnlineInvoice(billId:  bill.serialID! );
                               },
                             ))
                             : SizedBox(),
@@ -191,11 +274,117 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                               TextStyle(fontSize: 13.5, color: Colors.black),
                             ),
                             Center(
-                              child: IconButton(
-                                icon: Icon(Icons.edit_note, color: Colors.blue,size: 30,),
-                                onPressed: () async {
+                              child: GestureDetector(
+                                child: Column(
+                                  children: [
+                                    SizedBox(height: 4),
+                                    Icon(Icons.edit_note, color: Colors.blue,size: 30,),                                    SizedBox(height: 4),
+                                    Text(
+                                      "تعديل",
+                                      style: TextStyle(color: Colors.blue, fontSize: 12),
+                                    ),
+                                    SizedBox(height: 4),
+                                  ],
+                                ),
+                                onTap: ()async{
                                   GlobalVariables.hdr = [bill];
                                   print(bill);
+                                  bool isOfflineMode = CacheHelper.getData(key: "ConnectionMode") == false;
+                                  bool isOnlineBill = bill.serialID != 0; // أو حسب ما عندك بيحدد إن الفاتورة أونلاين
+                                  bool isOnlineMode = CacheHelper.getData(key: "ConnectionMode") == true;
+                                  bool isOfflineBill = bill.serialID == 0; // أو حسب ما عندك بيحدد إن الفاتورة أونلاين
+
+
+                                  if (isOfflineMode && isOnlineBill) {
+                                    AwesomeDialog(
+                                      context: context,
+                                      width: double.infinity,
+                                      dialogType: DialogType.warning,
+                                      animType: AnimType.rightSlide,
+                                      btnCancelColor: const Color(0xffBF4F51),
+                                      btnOkColor: const Color(0xff5D8AA8),
+                                      body: Padding(
+                                        padding: EdgeInsets.only(top: 25,right: 10),
+                                        child: Text(
+                                          'لا يمكن تعديل فاتورة أونلاين أثناء العمل في وضع أوفلاين.',
+                                          textAlign: TextAlign.right,
+                                          style: TextStyle(
+                                              fontSize: 15,
+                                              fontFamily: "alex",
+                                              color: Color.fromARGB(255, 83, 82, 82)),
+                                        ),
+                                      ),
+                                      title: '',
+                                      btnOk: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        style: TextButton.styleFrom(
+                                          shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(5)),
+                                          foregroundColor: Colors.white,
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 8, horizontal: 16),
+                                          backgroundColor: Color(0xff00957b),
+                                        ),
+                                        child: Text(
+                                          "OK",
+                                          style: TextStyle(
+                                              fontSize: 15.5,
+                                              fontFamily: "alex",
+                                              fontWeight: FontWeight.w500),
+                                        ),
+                                      ),
+                                      desc: '',
+                                      btnOkOnPress: () {},
+                                    ).show();
+                                    return;
+                                  }
+                                  if (isOnlineMode && isOfflineBill) {
+                                    AwesomeDialog(
+                                      context: context,
+                                      width: double.infinity,
+                                      dialogType: DialogType.warning,
+                                      animType: AnimType.rightSlide,
+                                      btnCancelColor: const Color(0xffBF4F51),
+                                      btnOkColor: const Color(0xff5D8AA8),
+                                      body: Padding(
+                                        padding: EdgeInsets.only(top: 25,right: 10),
+                                        child: Text(
+                                          'لا يمكن تعديل فاتورة أوفلاين أثناء العمل في وضع أونلاين.',
+                                          textAlign: TextAlign.right,
+                                          style: TextStyle(
+                                              fontSize: 15,
+                                              fontFamily: "alex",
+                                              color: Color.fromARGB(255, 83, 82, 82)),
+                                        ),
+                                      ),
+                                      title: '',
+                                      btnOk: TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                        },
+                                        style: TextButton.styleFrom(
+                                          shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(5)),
+                                          foregroundColor: Colors.white,
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 8, horizontal: 16),
+                                          backgroundColor: Color(0xff00957b),
+                                        ),
+                                        child: Text(
+                                          "OK",
+                                          style: TextStyle(
+                                              fontSize: 15.5,
+                                              fontFamily: "alex",
+                                              fontWeight: FontWeight.w500),
+                                        ),
+                                      ),
+                                      desc: '',
+                                      btnOkOnPress: () {},
+                                    ).show();
+                                    return;
+                                  }
 
                                   if(state is GetOfflineBills){
                                     GlobalVariables.dtl =await SQLiteDbProvider.db
@@ -209,9 +398,8 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                     );
                                   }
 
-
                                 },
-                              ),
+                              )
                             )
                           ],
                         ),
@@ -242,6 +430,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
       btnCancelText: "لا",
       btnOkOnPress: () {
         context.read<EditSalesCubit>().deleteBill(billId: billId);
+        print("///////${billId}///////ككككككككككككك ");
       },
     ).show();
   }

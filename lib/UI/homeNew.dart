@@ -18,6 +18,7 @@ import 'package:pediaPOS/UI/TransMoney/addExpense.dart';
 import 'package:pediaPOS/UI/TransMoney/addTrans.dart';
 import 'package:pediaPOS/UI/TransMoney/boxBalance.dart';
 import 'package:pediaPOS/UI/drawer.dart' as dr;
+import 'package:pediaPOS/UI/edit_ofer_sales1/presentation/views/read_invoices_header_online.dart';
 import 'package:pediaPOS/UI/oferPrice/OferPricePage.dart';
 import 'package:pediaPOS/core/utils/network/cache_helper.dart';
 import 'package:pediaPOS/core/utils/network/sqlite.dart';
@@ -164,6 +165,11 @@ class HomeNewScreenState extends State<HomeNewScreen> {
         titlePages.add('طلب بضاعه');
         icons.add('assets/images/stock.png');
         screens.add(8);
+      }
+      if (_data[0]["prmPriceOrders"] == "1") {
+        titlePages.add('تعديل عرض سعر');
+        icons.add('assets/images/stock.png');
+        screens.add(9);
       }
     });
   }
@@ -1204,6 +1210,10 @@ class HomeNewScreenState extends State<HomeNewScreen> {
             case 8:
               AppNavigator.navigateTo(context, const OrderScreen());
               break;
+            case 9:
+              AppNavigator.navigateTo(context, const SalesDataOnline1());
+              break;
+
           }
         },
         child: itemCardDesign(

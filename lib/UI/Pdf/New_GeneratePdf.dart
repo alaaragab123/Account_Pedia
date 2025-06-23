@@ -265,12 +265,17 @@ Future<File> generatePdfAndsendtowhatsapp(
                       textDirection: TextDirection.rtl,
                       style:
                       TextStyle(fontSize: 7, fontWeight: FontWeight.bold),
-                    ) : Text(
+                    ) : DataOfHdr![0].docType == 4   ? Text(
                       "الفاتورة  : فاتورة مرتجع بيع",
                       textDirection: TextDirection.rtl,
                       style:
                       TextStyle(fontSize: 7, fontWeight: FontWeight.bold),
-                    ),
+                    ) :Text(
+                            "الفاتورة  : فاتورة عرض سعر",
+                             textDirection: TextDirection.rtl,
+                             style:
+                               TextStyle(fontSize: 7, fontWeight: FontWeight.bold),
+                                )
                   ),
 
                 ],

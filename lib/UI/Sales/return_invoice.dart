@@ -14,6 +14,7 @@ import 'package:internet_connection_checker/internet_connection_checker.dart';
 
 //import 'package:my_car_wash/screens/bluetooth_screen_3.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/pos_prices_model.dart';
+import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitem_units_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitemprices_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitemstocks_model.dart';
 import 'package:pediaPOS/Data/Models/dealersBalance_model.dart';
@@ -129,6 +130,8 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
   }
 
   late PosPricesModel? selectedPriceModel;
+  SCTblItemUnitsModel? selectedUnitsModel;
+
   late int PriceSaleIdOfDealerSelected = 0;
 
   List<DropdownMenuEntry<PosPricesModel>> getDropdownMenuItems() {
@@ -181,6 +184,9 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
   }
 
   late List<PosPricesModel> pos_prices_data;
+  late List<SCTblItemUnitsModel> pos_Units_data;
+
+
   late List<DropdownMenuEntry<PosPricesModel>> dropdownLenth;
   PayKind? _payKind;
   bool? paykindchecker;
@@ -1067,7 +1073,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
 
   Widget getGesture(int index, Widget x) {
     return GestureDetector(
-      onTap: () {
+      onTap: () async{
         controlerItemPrice.text =
             GlobalVariables.dtlReturn[index].itemPrice.toString();
         controlerQuantity.text = GlobalVariables.dtlReturn[index].quantity.toString();
@@ -1077,12 +1083,25 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
         controlerDiscPer.text = GlobalVariables.dtlReturn[index].discPDtl.toString();
         controlerNote.text = GlobalVariables.dtlReturn[index].salesDtlNote.toString();
         controlerPriceId.text = GlobalVariables.dtlReturn[index].priceID.toString();
+        pos_Units_data = await SQLiteDbProvider.db.getItemUnitsData(GlobalVariables.dtlReturn[index].itemId);
 
-        showDialog(
+        final result = await showDialog(
           context: context,
-          builder: (BuildContext context) =>
-              itemDtlDialog(context, index, GlobalVariables.dtlReturn[index].priceID),
+          builder: (BuildContext context) => itemDtlDialog(
+            context,
+            index,
+            GlobalVariables.dtlReturn[index].priceID,
+            onUpdated: () {
+              setState(() {});
+            },
+          ),
         );
+
+        if (result == true) {
+          setState(() {
+            // هنا يتم إعادة بناء الواجهة بعد الحذف من الـ dialog
+          });
+        }
       },
       child: x,
     );
@@ -1099,6 +1118,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
         PosTblSalesModel hdr = GlobalVariables.hdrReturn[0];
         controlerTotal.text = hdr.docTotal.toString();
         controlerDisc.text = hdr.discP.toString();
+        controlerDisv.text = hdr.discV.toString();
         controlerPaid.text = hdr.monyCash.toString();
         controlerRest.text = (hdr.docNetPrice - hdr.monyCash).toString();
         controlerDealerName.text = hdr.dealerName;
@@ -1255,7 +1275,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                           children: [
                                             const Text(
                                               textDirection: TextDirection.rtl,
-                                              "الخصم",
+                                              "الخصم نسبة",
                                               style: TextStyle(
                                                   fontFamily: "alex",
                                                   fontSize: 13),),
@@ -1292,6 +1312,78 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                                   decoration: InputDecoration(
                                                       prefixIcon: Icon(
                                                           Icons.percent),
+                                                      isCollapsed: true,
+                                                      contentPadding: EdgeInsets
+                                                          .symmetric(
+                                                          vertical: 10,
+                                                          horizontal: 5),
+                                                      enabledBorder: OutlineInputBorder(
+                                                          borderSide: BorderSide(
+                                                              color: Colors
+                                                                  .black54,
+                                                              width: 0.5)
+                                                      ),
+                                                      focusedBorder: OutlineInputBorder(
+                                                          borderSide: BorderSide(
+                                                              color: Colors
+                                                                  .black54,
+                                                              width: 0.5)
+
+                                                      )
+
+                                                  ),
+
+                                                ),
+                                                onFocusChange: (hasFocus) {
+                                                  if (hasFocus == false) {
+                                                    FocusScope.of(context)
+                                                        .unfocus();
+                                                    calc();
+                                                  }
+                                                },
+                                              ),
+                                            ),
+                                            const SizedBox(
+                                              height: 20.0,
+                                            ),
+                                            const Text(
+                                              textDirection: TextDirection.rtl,
+                                              "الخصم قيمة",
+                                              style: TextStyle(
+                                                  fontFamily: "alex",
+                                                  fontSize: 13),),
+                                            const SizedBox(
+                                              height: 12.0,
+                                            ),
+
+                                            Container(
+                                              child: Focus(
+                                                child: TextField(
+                                                  controller: controlerDisv,
+                                                  textDirection: TextDirection
+                                                      .rtl,
+                                                  showCursor: false,
+                                                  style: TextStyle(
+                                                      fontFamily: "alex",
+                                                      fontSize: 13),
+                                                  keyboardType: TextInputType
+                                                      .number,
+                                                  onTap: () =>
+                                                  controlerDisv.selection =
+                                                      TextSelection(
+                                                          baseOffset: 0,
+                                                          extentOffset: controlerDisv
+                                                              .value.text
+                                                              .length),
+                                                  onChanged: (text) {
+                                                    setState(() {
+                                                      GlobalVariables.hdrReturn[0]
+                                                          .discV =
+                                                          double.parse(text);
+                                                    });
+                                                  },
+                                                  decoration: InputDecoration(
+
                                                       isCollapsed: true,
                                                       contentPadding: EdgeInsets
                                                           .symmetric(
@@ -1608,6 +1700,8 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                 setState(() {
                                   GlobalVariables.hdrReturn[0].discP =
                                       double.parse(controlerDisc.text);
+                                  GlobalVariables.hdrReturn[0].discV =
+                                      double.parse(controlerDisv.text);
                                   GlobalVariables.hdrReturn[0].monyCash =
                                       double.parse(controlerPaid.text);
                                   GlobalVariables.hdrReturn[0].note =
@@ -1667,6 +1761,8 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                         double.parse(controlerTotal.text);
                                     GlobalVariables.hdrReturn[0].discP =
                                         double.parse(controlerDisc.text);
+                                    GlobalVariables.hdrReturn[0].discV =
+                                        double.parse(controlerDisv.text);
                                     GlobalVariables.hdrReturn[0].monyCash =
                                         double.parse(controlerPaid.text);
                                     GlobalVariables.hdrReturn[0].note =
@@ -2218,12 +2314,14 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
   var controlerNote = TextEditingController();
   var controlerTotal = TextEditingController();
   var controlerDisc = TextEditingController();
+  var controlerDisv = TextEditingController();
+
   var controlerPaid = TextEditingController();
   var controlerRest = TextEditingController();
   var controlerHdrNote = TextEditingController();
   var controlerPriceId = TextEditingController();
 
-  Widget itemDtlDialog(BuildContext context, int index, int priceID) {
+  Widget itemDtlDialog(BuildContext context, int index, int priceId, {required VoidCallback onUpdated}) {
     bool ischange = false;
     late List<SCTblItemPricesModel> x;
     late List<SCTblItemStocksModel> model;
@@ -2243,7 +2341,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
 // }
 
     for (PosPricesModel model in pos_prices_data) {
-      if (model.priceId == priceID) {
+      if (model.priceId == GlobalVariables.dtlReturn[index].priceID) {
         selectedPriceModel = model;
       }
     }
@@ -2291,10 +2389,10 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                       setState(() {
                         selectedPriceModel = newValue;
                         //  print("value ${GlobalVariables.dtlReturn[index].itemId}");
-                        priceID = newValue!.priceId;
+                        GlobalVariables.dtlReturn[index].priceID = newValue!.priceId;
                         GlobalVariables.dtlReturn[index].priceID = newValue.priceId;
                         print("*/*/*/*/*/*/*/*/*/*/*/*/*");
-                        print(priceID);
+                        print(GlobalVariables.dtlReturn[index].priceID);
                         print("*/*/*/*/*/*/*/*/*/*/*/*/*");
                         print(newValue.priceId);
                         print("*/*/*/*/*/*/*/*/*/*/*/*/*");
@@ -2343,24 +2441,69 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                           const SizedBox(
                             height: 12.0,
                           ),
-                          Container(
-                              height: 42,
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 10, horizontal: 5),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.black54, width: 0.5),
-                                borderRadius: const BorderRadius.all(
-                                    Radius.circular(
-                                        5.0) //                 <--- border radius here
+                          // Container(
+                          //     height: 42,
+                          //     width: double.infinity,
+                          //     padding: const EdgeInsets.symmetric(
+                          //         vertical: 10, horizontal: 5),
+                          //     decoration: BoxDecoration(
+                          //       border: Border.all(
+                          //           color: Colors.black54, width: 0.5),
+                          //       borderRadius: const BorderRadius.all(
+                          //           Radius.circular(
+                          //               5.0) //                 <--- border radius here
+                          //       ),
+                          //     ),
+                          //     child: Text(
+                          //       textDirection: TextDirection.rtl,
+                          //       GlobalVariables.dtlReturn[index].unitName,
+                          //       style: TextStyle(
+                          //           fontFamily: "alex", fontSize: 13),)),
+                          DropdownButtonFormField<SCTblItemUnitsModel>(
+                            value: selectedUnitsModel ?? pos_Units_data.first,
+                            onChanged: (SCTblItemUnitsModel? newValue) async {
+                              setState(() {
+                                selectedUnitsModel = newValue;
+                                //  print("value ${GlobalVariables.dtl[index].itemId}");
+
+                                GlobalVariables.dtlReturn[index].unitId = newValue!.unitId;
+
+
+                              });
+                              x = await SQLiteDbProvider.db.getItemPriceByUnitId(
+                                  selectedPriceModel!.priceId,
+                                  GlobalVariables.dtlReturn[index].itemId,newValue!.recId);
+                              setState(() {
+                                if(newValue.recId == 1){
+                                  GlobalVariables.dtlReturn[index].itemPrice = x[0].itemPrice1;
+                                  controlerItemPrice.text = x[0].itemPrice1.toString();
+                                }
+                                else if(newValue.recId == 2){
+                                  GlobalVariables.dtlReturn[index].itemPrice = x[0].itemPrice2;
+                                  controlerItemPrice.text = x[0].itemPrice2.toString();
+                                }
+                                else if(newValue.recId == 3){
+                                  GlobalVariables.dtlReturn[index].itemPrice = x[0].itemPrice3;
+                                  controlerItemPrice.text = x[0].itemPrice3.toString();
+                                }
+                                GlobalVariables.dtlReturn[index].convParm = newValue.convParm;
+
+                                ischange = true;
+
+
+
+                              });
+                            },
+                            items: pos_Units_data.map((SCTblItemUnitsModel priceUnits) {
+                              return DropdownMenuItem<SCTblItemUnitsModel>(
+                                value: priceUnits,
+                                child: Text(
+                                  priceUnits.unitName,
+                                  style: TextStyle(fontSize: 13.5, fontFamily: "alex"),
                                 ),
-                              ),
-                              child: Text(
-                                textDirection: TextDirection.rtl,
-                                GlobalVariables.dtlReturn[index].unitName,
-                                style: TextStyle(
-                                    fontFamily: "alex", fontSize: 13),)),
+                              );
+                            }).toList(),
+                          ),
                         ],
                       ),
                     ),
@@ -2708,12 +2851,13 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                         borderRadius: BorderRadius.circular(5))),
                 onPressed: () async {
                   try {
+                    print("قبل الحذف: ${GlobalVariables.dtlReturn.length}");
                     setState(() {
                       GlobalVariables.dtlReturn.removeAt(index);
                       calc();
                     });
-
-                    Navigator.of(context).pop();
+                    print("بعد الحذف: ${GlobalVariables.dtlReturn.length}");
+                    Navigator.of(context).pop(true);
                   } catch (e) {
                     print(e.toString());
                   }
@@ -2728,12 +2872,10 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                         borderRadius: BorderRadius.circular(5))),
                 onPressed: () async {
                   setState(() {
-                    if (ischange == true) {
-                      GlobalVariables.dtlReturn[index].itemPrice = x[0].itemPrice1;
-                    } else {
+
                       GlobalVariables.dtlReturn[index].itemPrice =
                           double.parse(controlerItemPrice.text);
-                    }
+
 
                     GlobalVariables.dtlReturn[index].quantity =
                         double.parse(controlerQuantity.text);
@@ -2767,6 +2909,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                     calc();
                   });
 
+                  onUpdated();
                   Navigator.of(context).pop();
                   // print("PayKindFromSql : - ${GlobalVariables.hdrReturn[0].payKind}");
                   print(GlobalVariables.hdrReturn[0].docNetPrice);
@@ -3003,22 +3146,26 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
           GlobalVariables.dtlReturn[i].taxDtlval3;
 
       netTot += GlobalVariables.dtlReturn[i].totalPrice;
+      setState(() {
+
+      });
     }
     double totItemDisc = 0;
     for (var i = 0; i < GlobalVariables.dtlReturn.length; i++) {
       GlobalVariables.dtlReturn[i].totDiscDtl =
-          ((GlobalVariables.dtlReturn[i].discPDtl * netTot) / 100) +
+          ((GlobalVariables.dtlReturn[i].discPDtl * GlobalVariables.dtlReturn[i].totalPrice) / 100) +
               GlobalVariables.dtlReturn[i].discvDtl;
       totItemDisc += GlobalVariables.dtlReturn[i].totDiscDtl;
     }
     GlobalVariables.hdrReturn[0].totItemDisc = totItemDisc;
     if (GlobalVariables.hdrReturn.isEmpty) {
       GlobalVariables.hdrReturn.add(PosTblSalesModel(
-          serialIdSqlite: await SQLiteDbProvider.db.getMaxCode(4)));
+          serialIdSqlite: await SQLiteDbProvider.db.getMaxCode(2)));
     }
     GlobalVariables.hdrReturn[0].docTotal = netTot;
-    GlobalVariables.hdrReturn[0].docNetPrice =
-        (netTot - (netTot * GlobalVariables.hdrReturn[0].discP / 100)) - totItemDisc;
+    GlobalVariables.hdrReturn[0].docNetPrice = (GlobalVariables.hdrReturn[0].discP != 0.0 || GlobalVariables.hdrReturn[0].discP == "" || GlobalVariables.hdrReturn[0].discP == null) ?
+    (netTot - (netTot * GlobalVariables.hdrReturn[0].discP / 100)) - totItemDisc : ((netTot - (netTot * GlobalVariables.hdrReturn[0].discP / 100)) - totItemDisc - GlobalVariables.hdrReturn[0].discV);
+
     int x = GlobalVariables.hdrReturn[0].docNetPrice.toInt();
     int? y = int.tryParse(GlobalVariables.hdrReturn[0].docNetPrice
         .toStringAsFixed(2)
@@ -3027,6 +3174,5 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
     GlobalVariables.hdrReturn[0].tafqeet = tafqit.tafqitNumberWithParts(
         listOfNumberAndParts: [x, y],
         tafqitUnitCode: TafqitUnitCode.egyptianPound)!;
-
   }
 }

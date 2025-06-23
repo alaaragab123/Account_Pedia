@@ -16,6 +16,7 @@ import 'package:internet_connection_checker/internet_connection_checker.dart';
 
 //import 'package:my_car_wash/screens/bluetooth_screen_3.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/pos_prices_model.dart';
+import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitem_units_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitemprices_model.dart';
 import 'package:pediaPOS/Data/Models/SQLiteModels/sc_tblitemstocks_model.dart';
 import 'package:pediaPOS/Data/Models/dealersBalance_model.dart';
@@ -187,6 +188,9 @@ class OrderScreenState extends State<OrderScreen> {
   }
 
   late List<PosPricesModel> pos_prices_data;
+  SCTblItemUnitsModel? selectedUnitsModel;
+  late List<SCTblItemUnitsModel> pos_Units_data;
+
   late List<DropdownMenuEntry<PosPricesModel>> dropdownLenth;
   PayKind? _payKind;
   bool? paykindchecker;
@@ -1057,7 +1061,7 @@ class OrderScreenState extends State<OrderScreen> {
 
   Widget getGesture(int index, Widget x) {
     return GestureDetector(
-      onTap: () {
+      onTap: () async{
         controlerItemPrice.text =
             GlobalVariables.dtlorder[index].itemPrice.toString();
         controlerQuantity.text = GlobalVariables.dtlorder[index].quantity.toString();
@@ -1066,6 +1070,8 @@ class OrderScreenState extends State<OrderScreen> {
         controlerDiscVal.text = GlobalVariables.dtlorder[index].discvDtl.toString();
         controlerDiscPer.text = GlobalVariables.dtlorder[index].discPDtl.toString();
         controlerNote.text = GlobalVariables.dtlorder[index].salesDtlNote.toString();
+        pos_Units_data = await SQLiteDbProvider.db.getItemUnitsData(GlobalVariables.dtlorder[index].itemId);
+
         // print("index: $index, header order list: ${GlobalVariables.hdrorder.toString()},${GlobalVariables.hdrorder[index].dealerId}");
         setState(() {
 
@@ -1739,24 +1745,69 @@ class OrderScreenState extends State<OrderScreen> {
                           const SizedBox(
                             height: 12.0,
                           ),
-                          Container(
-                              height: 42,
-                              width: double.infinity,
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 10, horizontal: 5),
-                              decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.black54, width: 0.5),
-                                borderRadius: const BorderRadius.all(
-                                    Radius.circular(
-                                        5.0) //                 <--- border radius here
+                          // Container(
+                          //     height: 42,
+                          //     width: double.infinity,
+                          //     padding: const EdgeInsets.symmetric(
+                          //         vertical: 10, horizontal: 5),
+                          //     decoration: BoxDecoration(
+                          //       border: Border.all(
+                          //           color: Colors.black54, width: 0.5),
+                          //       borderRadius: const BorderRadius.all(
+                          //           Radius.circular(
+                          //               5.0) //                 <--- border radius here
+                          //       ),
+                          //     ),
+                          //     child: Text(
+                          //       textDirection: TextDirection.rtl,
+                          //       GlobalVariables.dtl[index].unitName,
+                          //       style: TextStyle(
+                          //           fontFamily: "alex", fontSize: 13),)),
+                          DropdownButtonFormField<SCTblItemUnitsModel>(
+                            value: selectedUnitsModel ?? pos_Units_data.first,
+                            onChanged: (SCTblItemUnitsModel? newValue) async {
+                              setState(() {
+                                selectedUnitsModel = newValue;
+                                //  print("value ${GlobalVariables.dtl[index].itemId}");
+
+                                GlobalVariables.dtlorder[index].unitId = newValue!.unitId;
+
+
+                              });
+                              x = await SQLiteDbProvider.db.getItemPriceByUnitId(
+                                  selectedPriceModel!.priceId,
+                                  GlobalVariables.dtlorder[index].itemId,newValue!.recId);
+                              setState(() {
+                                if(newValue.recId == 1){
+                                  GlobalVariables.dtlorder[index].itemPrice = x[0].itemPrice1;
+                                  controlerItemPrice.text = x[0].itemPrice1.toString();
+                                }
+                                else if(newValue.recId == 2){
+                                  GlobalVariables.dtlorder[index].itemPrice = x[0].itemPrice2;
+                                  controlerItemPrice.text = x[0].itemPrice2.toString();
+                                }
+                                else if(newValue.recId == 3){
+                                  GlobalVariables.dtlorder[index].itemPrice = x[0].itemPrice3;
+                                  controlerItemPrice.text = x[0].itemPrice3.toString();
+                                }
+                                GlobalVariables.dtlorder[index].convParm = newValue.convParm;
+
+                                ischange = true;
+
+
+
+                              });
+                            },
+                            items: pos_Units_data.map((SCTblItemUnitsModel priceUnits) {
+                              return DropdownMenuItem<SCTblItemUnitsModel>(
+                                value: priceUnits,
+                                child: Text(
+                                  priceUnits.unitName,
+                                  style: TextStyle(fontSize: 13.5, fontFamily: "alex"),
                                 ),
-                              ),
-                              child: Text(
-                                textDirection: TextDirection.rtl,
-                                GlobalVariables.dtlorder[index].unitName,
-                                style: TextStyle(
-                                    fontFamily: "alex", fontSize: 13),)),
+                              );
+                            }).toList(),
+                          ),
                         ],
                       ),
                     ),
@@ -2130,16 +2181,62 @@ class OrderScreenState extends State<OrderScreen> {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(5))),
                 onPressed: () async {
+                  // لو الكمية أكبر من الرصيد
+                  if (GlobalVariables.dtlorder[index].quantity > GlobalVariables.dtlorder[index].stockQuantity) {
+                    AwesomeDialog(
+                      context: context,
+                      width: double.infinity,
+                      dialogType: DialogType.error, // خليه error عشان تنبيه
+                      animType: AnimType.rightSlide,
+                      btnOkColor: const Color(0xff5D8AA8),
+                      body: Padding(
+                        padding: EdgeInsets.only(top: 25),
+                        child: Text(
+                          'عميلنا العزيز، الكمية المطلوبة أكبر من الرصيد الموجود في المخزن.\nبرجاء تقليل الكمية.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                              fontSize: 15,
+                              fontFamily: "alex",
+                              color: Color.fromARGB(255, 83, 82, 82)),
+                        ),
+                      ),
+                      title: '',
+                      btnOk: TextButton(
+                        onPressed: () {
+                          setState(() {
+                            GlobalVariables.dtlorder[index].quantity = 1;
+                            controlerQuantity.text = '1';
+                          });
+                          Navigator.of(context).pop(); // يقفل الديالوج
+                        },
+                        style: TextButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5)),
+                          foregroundColor: Colors.white,
+                          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                          backgroundColor: Color(0xff00957b),
+                        ),
+                        child: Text(
+                          "موافق",
+                          style: TextStyle(
+                              fontSize: 15.5,
+                              fontFamily: "alex",
+                              fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                      desc: '',
+                    ).show();
+
+                    return; // عشان ميكملش تنفيذ الكود بعد كده
+                  }
                   x = await SQLiteDbProvider.db.getItemPriceByPriceId(
                       selectedPriceModel!.priceId,
                       GlobalVariables.dtlorder[index].itemId);
                   setState(() {
-                    if (ischange) {
-                      GlobalVariables.dtlorder[index].itemPrice = x[0].itemPrice1;
-                    } else {
+
                       GlobalVariables.dtlorder[index].itemPrice =
                           double.parse(controlerItemPrice.text);
-                    }
+
 
                     // Updating PayKind in one place
                     if (_payKind == PayKind.cash) {
@@ -2411,8 +2508,9 @@ class OrderScreenState extends State<OrderScreen> {
           serialIdSqlite: await SQLiteDbProvider.db.getMaxCode(6)));
     }
     GlobalVariables.hdrorder[0].docTotal = netTot;
-    GlobalVariables.hdrorder[0].docNetPrice =
-        (netTot - (netTot * GlobalVariables.hdrorder[0].discP / 100)) - totItemDisc;
+    GlobalVariables.hdrorder[0].docNetPrice = (GlobalVariables.hdrorder[0].discP != 0.0 || GlobalVariables.hdrorder[0].discP == "" || GlobalVariables.hdrorder[0].discP == null) ?
+    (netTot - (netTot * GlobalVariables.hdrorder[0].discP / 100)) - totItemDisc : ((netTot - (netTot * GlobalVariables.hdrorder[0].discP / 100)) - totItemDisc - GlobalVariables.hdrorder[0].discV);
+
     int x = GlobalVariables.hdrorder[0].docNetPrice.toInt();
     int? y = int.tryParse(GlobalVariables.hdrorder[0].docNetPrice
         .toStringAsFixed(2)

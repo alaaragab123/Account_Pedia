@@ -56,6 +56,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: controllerUserName,
                   textAlign: TextAlign.right,
                   style: TextStyle(fontFamily: "alex", fontSize: 16),
+                  enableSuggestions: false, // يمنع الاقتراحات
+                  autocorrect: false,       // يمنع التصحيح التلقائي
+                  textInputAction: TextInputAction.done,
                   decoration: InputDecoration(
                     hintText: "اسم المستخدم",
                     prefixIcon: Icon(Icons.person_add_alt_1_outlined,

@@ -905,6 +905,18 @@ class SQLiteDbProvider extends ChangeNotifier {
     return results.map((e) => SCTblItemPricesModel.fromJson(e)).toList();
   }
 
+
+  Future<List<SCTblItemPricesModel>> getItemPriceByUnitId(
+      int priceid, int itemId, int recid) async {
+    final db = await database;
+    List<Map<String, dynamic>> results = await db!.rawQuery('''
+    select ItemPrice$recid 
+    from SC_TblItemPrices 
+    where SC_TblItemPrices.ItemId = '$itemId' AND SC_TblItemPrices.PriceId = '$priceid' ; ''');
+    // print(results.toList());
+    return results.map((e) => SCTblItemPricesModel.fromJson(e)).toList();
+  }
+
   // Future<List<PosTblDealersModel>> getDealerSqliteDealerid(String dealer) async {
   //   final db = await database;
   //   List<Map<String,dynamic>> results = await db!.rawQuery("select * from Pos_TblDealers where DealerIDSqlite = '$dealer';");
@@ -1145,6 +1157,13 @@ print(results);
     List<Map<String, dynamic>> results =
         await db!.rawQuery('SELECT * FROM Pos_Prices');
     return results.map((e) => PosPricesModel.fromJson(e)).toList();
+  }
+
+  Future<List<SCTblItemUnitsModel>> getItemUnitsData(int itemid) async {
+    final db = await database;
+    List<Map<String, dynamic>> results =
+    await db!.rawQuery('SELECT * FROM SC_TblItem_Units WHERE ItemID = $itemid');
+    return results.map((e) => SCTblItemUnitsModel.fromJson(e)).toList();
   }
 
 

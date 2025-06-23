@@ -194,12 +194,12 @@ class ConnectionScreen extends StatelessWidget {
                                   padding: EdgeInsets.symmetric(
                                       vertical: 0, horizontal: 0)),
                               onPressed: () async => await launch(
-                                  "https://wa.me/+201014997133?text=$msg"),
+                                  "https://wa.me/+201022830990?text=$msg"),
                               child: Row(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     Text(
-                                      "+201014997133",
+                                      "+201022830990",
                                       style: TextStyle(
                                           fontSize: 15.5,
                                           color: Color(0xff008080)),

@@ -15,11 +15,32 @@ class SCTblItemUnitsModel {
 
   factory SCTblItemUnitsModel.fromJson(Map<String, dynamic> json) {
     return SCTblItemUnitsModel(
-      itemID: json['ItemID'] == null ? 0 : json["ItemID"],
-      unitId: json['UnitId'],
-      recId: json['RecId'],
-      convParm: json['ConvParm'],
-      unitName: json['UnitName'],
+      itemID: json['ItemID'] ?? 0,
+      unitId: json['UnitId'] ?? 0,
+      recId: json['RecId'] ?? 0,
+      convParm: (json['ConvParm'] ?? 0.0).toDouble(),
+      unitName: json['UnitName'] ?? '',
     );
   }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'ItemID': itemID,
+      'UnitId': unitId,
+      'RecId': recId,
+      'ConvParm': convParm,
+      'UnitName': unitName,
+    };
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+          other is SCTblItemUnitsModel &&
+              runtimeType == other.runtimeType &&
+              unitId == other.unitId &&
+              itemID == other.itemID;
+
+  @override
+  int get hashCode => unitId.hashCode ^ itemID.hashCode;
 }

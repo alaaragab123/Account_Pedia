@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:pediaPOS/UI/edit_sales/data/models/store_model.dart';
+import 'package:pediaPOS/UI/edit_sales/data/repo/edit_sales_repo.dart';
 
 import '../../../../Data/Models/SQLiteModels/pos_tblsales_dtl_model.dart';
 import '../../../../Data/Models/SQLiteModels/pos_tblsales_model.dart';
@@ -13,7 +14,6 @@ import '../../../../core/utils/network/cache_helper.dart';
 import '../models/delete_bill_model.dart';
 import '../models/online_bills_details_model.dart';
 import '../models/online_bills_model.dart';
-import 'edit_sales_repo.dart';
 
 class EditSalesRepoImp extends EditSalesRepo {
   @override
