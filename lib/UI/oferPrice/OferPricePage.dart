@@ -3094,7 +3094,7 @@ class priceOrderPageState extends State<priceOrderPage> {
     GlobalVariables.hdrPriceOrder[0].totItemDisc = totItemDisc;
     if (GlobalVariables.hdrPriceOrder.isEmpty) {
       GlobalVariables.hdrPriceOrder.add(PosTblSalesModel(
-          serialIdSqlite: await SQLiteDbProvider.db.getMaxCode(2)));
+          serialIdSqlite: await SQLiteDbProvider.db.getMaxCode(18)));
     }
     GlobalVariables.hdrPriceOrder[0].docTotal = netTot;
     GlobalVariables.hdrPriceOrder[0].docNetPrice = (GlobalVariables.hdrPriceOrder[0].discP != 0.0 || GlobalVariables.hdrPriceOrder[0].discP == "" || GlobalVariables.hdrPriceOrder[0].discP == null) ?

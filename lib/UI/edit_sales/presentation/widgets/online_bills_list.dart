@@ -23,12 +23,19 @@ class OnlineBillsList extends StatefulWidget {
 
 class _OnlineBillsListState extends State<OnlineBillsList> {
   bool isReturnMode = false;
+  bool isSwitched = false;
 
   @override
   void initState() {
     super.initState();
+    _loadSwitchState();
   }
-
+  _loadSwitchState() async {
+    setState(() {
+      isSwitched = (CacheHelper.getData(key: "ConnectionMode") ?? false);
+      print("isSwitchedValue=$isSwitched");
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<EditSalesCubit, EditSalesState>(
@@ -124,7 +131,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
 
                         },
 
-                        trailing: CacheHelper.getData(key: 'prmAddReturnSales') == true  && CacheHelper.getData(key: "ConnectionMode") == true ?     GestureDetector(
+                        trailing: CacheHelper.getData(key: 'prmAddReturnSales') == true  && CacheHelper.getData(key: "ConnectionMode") == true && bill.serialID != 0 ?     GestureDetector(
                           onTap: () async {
                             GlobalVariables.hdrReturn = [bill];
                             print(bill);
@@ -289,13 +296,13 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                 onTap: ()async{
                                   GlobalVariables.hdr = [bill];
                                   print(bill);
-                                  bool isOfflineMode = CacheHelper.getData(key: "ConnectionMode") == false;
+                                  // bool isOfflineMode = CacheHelper.getData(key: "ConnectionMode") == false;
                                   bool isOnlineBill = bill.serialID != 0; // أو حسب ما عندك بيحدد إن الفاتورة أونلاين
                                   bool isOnlineMode = CacheHelper.getData(key: "ConnectionMode") == true;
                                   bool isOfflineBill = bill.serialID == 0; // أو حسب ما عندك بيحدد إن الفاتورة أونلاين
 
 
-                                  if (isOfflineMode && isOnlineBill) {
+                                  if (isSwitched == false && isOnlineBill) {
                                     AwesomeDialog(
                                       context: context,
                                       width: double.infinity,
@@ -338,7 +345,10 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                       desc: '',
                                       btnOkOnPress: () {},
                                     ).show();
+                                    GlobalVariables.hdr = [];
+                                    GlobalVariables.dtl = [];
                                     return;
+
                                   }
                                   if (isOnlineMode && isOfflineBill) {
                                     AwesomeDialog(
@@ -383,6 +393,8 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                       desc: '',
                                       btnOkOnPress: () {},
                                     ).show();
+                                    GlobalVariables.hdr = [];
+                                    GlobalVariables.dtl = [];
                                     return;
                                   }
 

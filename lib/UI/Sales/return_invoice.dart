@@ -1801,6 +1801,26 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
 
                                       if (GlobalVariables.hdrReturn[0].serialID == 0) {
                                         print('salesreturn ${GlobalVariables.hdrReturn[0].docType}');
+                                        for (var hdrr in GlobalVariables.hdrReturn) {
+                                          if (hdrr.docType == 4) {
+                                            hdrr.docOnID = hdrr.serialID;
+                                          }
+                                        }
+                                        var tempDtl = List<PosTblSalesDtlModel>.from(GlobalVariables.dtlReturn);
+
+                                        if (GlobalVariables.hdrReturn[0].serialIdSqlite == 0) {
+                                          // إذا كان صفراً، نحصل على قيمة جديدة
+                                          var newSerialId = await SQLiteDbProvider.db.getMaxCode(4);
+                                          GlobalVariables.hdrReturn[0].serialIdSqlite = newSerialId;
+
+                                          GlobalVariables.hdrReturn[0].serialUser = 0;
+                                          GlobalVariables.dtlReturn[0].serialId = 0;
+                                          GlobalVariables.dtlReturn[0].serialIdSqlite = 1;
+
+                                          GlobalVariables.dtlReturn = List<PosTblSalesDtlModel>.from(tempDtl);
+
+                                        }
+
                                         response = await Api.salesInsert(
                                             GlobalVariables.hdrReturn, GlobalVariables.dtlReturn);
                                         ScaffoldMessenger.of(context)
@@ -1817,6 +1837,26 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                         );
                                       } else {
                                         print('salesreturn ${GlobalVariables.hdrReturn[0].docType}');
+                                        for (var hdrr in GlobalVariables.hdrReturn) {
+                                          if (hdrr.docType == 4) {
+                                            hdrr.docOnID = hdrr.serialID;
+                                          }
+                                        }
+                                        var tempDtl = List<PosTblSalesDtlModel>.from(GlobalVariables.dtlReturn);
+
+                                        if (GlobalVariables.hdrReturn[0].serialIdSqlite == 0) {
+                                          // إذا كان صفراً، نحصل على قيمة جديدة
+                                          var newSerialId = await SQLiteDbProvider.db.getMaxCode(4);
+                                          GlobalVariables.hdrReturn[0].serialIdSqlite = newSerialId;
+
+                                          GlobalVariables.hdrReturn[0].serialUser = 0;
+                                          GlobalVariables.dtlReturn[0].serialId = 0;
+                                          GlobalVariables.dtlReturn[0].serialIdSqlite = 1;
+
+                                          GlobalVariables.dtlReturn = List<PosTblSalesDtlModel>.from(tempDtl);
+
+                                        }
+
                                         response = await Api.salesInsert(
                                             GlobalVariables.hdrReturn,
                                             GlobalVariables.dtlReturn);
@@ -3160,7 +3200,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
     GlobalVariables.hdrReturn[0].totItemDisc = totItemDisc;
     if (GlobalVariables.hdrReturn.isEmpty) {
       GlobalVariables.hdrReturn.add(PosTblSalesModel(
-          serialIdSqlite: await SQLiteDbProvider.db.getMaxCode(2)));
+          serialIdSqlite: await SQLiteDbProvider.db.getMaxCode(4)));
     }
     GlobalVariables.hdrReturn[0].docTotal = netTot;
     GlobalVariables.hdrReturn[0].docNetPrice = (GlobalVariables.hdrReturn[0].discP != 0.0 || GlobalVariables.hdrReturn[0].discP == "" || GlobalVariables.hdrReturn[0].discP == null) ?

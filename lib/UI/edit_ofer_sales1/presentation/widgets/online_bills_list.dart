@@ -26,12 +26,19 @@ class OnlineBillsList extends StatefulWidget {
 
 class _OnlineBillsListState extends State<OnlineBillsList> {
   bool isReturnMode = false;
+  bool isSwitched = false;
 
   @override
   void initState() {
     super.initState();
+    _loadSwitchState();
   }
-
+  _loadSwitchState() async {
+    setState(() {
+      isSwitched = (CacheHelper.getData(key: "ConnectionMode") ?? false);
+      print("isSwitchedValue=$isSwitched");
+    });
+  }
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<OfferSalesCubit, EditSalesState>(
@@ -206,7 +213,7 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                   bool isOnlineMode = CacheHelper.getData(key: "ConnectionMode") == true;
                                   bool isOfflineBill = bill.serialID == 0; // أو حسب ما عندك بيحدد إن الفاتورة أوفلاين
 
-                                  if (isOfflineMode && isOnlineBill) {
+                                  if (isSwitched == false && isOnlineBill) {
                                     AwesomeDialog(
                                       context: context,
                                       width: double.infinity,
@@ -249,6 +256,8 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                       desc: '',
                                       btnOkOnPress: () {},
                                     ).show();
+                                    GlobalVariables.hdrPriceOrder = [];
+                                    GlobalVariables.dtlPriceOrder = [];
                                     return;
                                   }
                                   if (isOnlineMode && isOfflineBill) {
@@ -294,6 +303,8 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                                       desc: '',
                                       btnOkOnPress: () {},
                                     ).show();
+                                    GlobalVariables.hdrPriceOrder = [];
+                                    GlobalVariables.dtlPriceOrder = [];
                                     return;
                                   }
                                   if(state is GetOfflineBills){
