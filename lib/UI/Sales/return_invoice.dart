@@ -1814,8 +1814,13 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                           GlobalVariables.hdrReturn[0].serialIdSqlite = newSerialId;
 
                                           GlobalVariables.hdrReturn[0].serialUser = 0;
-                                          GlobalVariables.dtlReturn[0].serialId = 0;
-                                          GlobalVariables.dtlReturn[0].serialIdSqlite = 1;
+                                          if (GlobalVariables.dtlReturn.isNotEmpty) {
+                                            GlobalVariables.dtlReturn.forEach((element) {
+                                              element.serialId = 0;
+                                              element.serialIdSqlite = 1;
+                                            });
+                                          }
+
 
                                           GlobalVariables.dtlReturn = List<PosTblSalesDtlModel>.from(tempDtl);
 
@@ -1850,8 +1855,12 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                           GlobalVariables.hdrReturn[0].serialIdSqlite = newSerialId;
 
                                           GlobalVariables.hdrReturn[0].serialUser = 0;
-                                          GlobalVariables.dtlReturn[0].serialId = 0;
-                                          GlobalVariables.dtlReturn[0].serialIdSqlite = 1;
+                                          if (GlobalVariables.dtlReturn.isNotEmpty) {
+                                            GlobalVariables.dtlReturn.forEach((element) {
+                                              element.serialId = 0;
+                                              element.serialIdSqlite = 1;
+                                            });
+                                          }
 
                                           GlobalVariables.dtlReturn = List<PosTblSalesDtlModel>.from(tempDtl);
 
