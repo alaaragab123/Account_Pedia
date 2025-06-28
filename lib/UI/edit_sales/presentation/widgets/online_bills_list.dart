@@ -44,6 +44,20 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
           if (isReturnMode) {
             GlobalVariables.dtlReturn = state.onlineBillDetailsList;
             isReturnMode = false;
+            if (GlobalVariables.dtlReturn.isEmpty) {
+              AwesomeDialog(
+                context: context,
+                dialogType: DialogType.info,
+                animType: AnimType.bottomSlide,
+                title: 'تنبيه',
+                desc: 'تم بالفعل إرجاع كل أصناف هذه الفاتورة',
+                btnOkOnPress: () {},
+              ).show();
+              GlobalVariables.hdrReturn = [];
+              GlobalVariables.dtlReturn = [];
+              return; // علشان ميكملش
+
+            }
             if (CacheHelper.getData(key: 'prmAddReturnSales') == true) {
               Navigator.of(context).push(
                 MaterialPageRoute(builder: (context) => ReturnInvoiceScreen()),
@@ -145,8 +159,10 @@ class _OnlineBillsListState extends State<OnlineBillsList> {
                               );
                             } else {
                               isReturnMode = true;
-                              context.read<EditSalesCubit>().getOnlineBillsDetails(
+                              context.read<EditSalesCubit>().getOnlineBillsDetailsReturnInvoice(
                                 billId: bill.serialID!,
+                                companyId: CacheHelper.getData(key: "DefCompany")
+
                               );
                             }
                           },

@@ -139,6 +139,45 @@ class EditSalesRepoImp extends EditSalesRepo {
       return left(ServerFailure(e.toString()));
     }
   }
+
+
+  @override
+  Future<Either<Failure, List<PosTblSalesDtlModel>>> getOnlineBillsDetailsReturnInvoice(
+      {required int billId , required int companyId,}) async {
+    try {
+      Map<String, dynamic> params = {
+        "NSerialID": "$billId",
+        "NCompanyID": "$companyId",
+      };
+
+      String url = 'Select?proName=API_Pos_TblSalesDtl_Select_Return&Params=${jsonEncode([
+        params
+      ])}&Constr=${await CacheHelper.getData(key: AppConst.kConnStr)}';
+
+      print("Final URL: $url");
+
+      var result = await DioHelper.getData(url: url);
+
+      List<dynamic> jsonData;
+      if (result.data is String) {
+        jsonData = jsonDecode(result.data);
+      } else {
+        jsonData = result.data;
+      }
+
+      List<PosTblSalesDtlModel> stores = jsonData
+          .map((json) => PosTblSalesDtlModel.fromJson(json))
+          .toList();
+
+      return right(stores);
+    } catch (e) {
+      if (e is DioException) {
+        return left(ServerFailure.fromDioError(e));
+      }
+      return left(ServerFailure(e.toString()));
+    }
+  }
+
   @override
   Future<Either<Failure, List<DeleteBillModel>>> deleteBill(
       {required int billId}) async {

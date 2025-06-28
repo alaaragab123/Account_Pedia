@@ -19,6 +19,8 @@ abstract class EditSalesRepo {
   Future<Either<Failure, List<StoreModel>>> getStores();
   Future<Either<Failure, List<PosTblSalesDtlModel>>> getOnlineBillsDetails(
       {required int billId});
+  Future<Either<Failure, List<PosTblSalesDtlModel>>> getOnlineBillsDetailsReturnInvoice(
+      {required int billId, required int companyId,});
   Future<Either<Failure, List<DeleteBillModel>>> deleteBill(
       {required int billId});
 }

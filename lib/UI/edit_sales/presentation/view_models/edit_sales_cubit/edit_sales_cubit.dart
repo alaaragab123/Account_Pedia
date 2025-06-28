@@ -65,6 +65,24 @@ class EditSalesCubit extends Cubit<EditSalesState> {
     });
   }
 
+  void getOnlineBillsDetailsReturnInvoice({
+    required int billId,
+    required int companyId,
+  }) async {
+    emit(GetBillDetailsLoading());
+    var result = await editSalesRepo.getOnlineBillsDetailsReturnInvoice(billId: billId,companyId: companyId,);
+    result.fold((fail) {
+      debugPrint("error while get bill details ${fail.message}");
+      emit(GetBillDetailsFailure(
+        errorMessage: fail.message,
+      ));
+    }, (onlineBillDetailsList) {
+      GlobalVariables.dtl =  onlineBillDetailsList;
+
+      emit(GetBillDetailsSuccess(onlineBillDetailsList: onlineBillDetailsList));
+    });
+  }
+
   void clearBillsList() {
     emit(GetOnlineBillsSuccess(onlineBillsList: []));
     emit(GetOfflineBills(offlineBillsList: []));

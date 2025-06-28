@@ -178,6 +178,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             value: response2.prmAllowItemDiscount);
                         await CacheHelper.saveData(
                             key: AppConst.kUserId, value: response2.userID);
+                        await CacheHelper.saveData(
+                            key: "DefCompany",
+                            value: response2.defCompany);
                         Navigator.pushReplacementNamed(
                             context, HomeNewScreen.route);
 
