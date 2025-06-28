@@ -1806,25 +1806,8 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                             hdrr.docOnID = hdrr.serialID;
                                           }
                                         }
-                                        var tempDtl = List<PosTblSalesDtlModel>.from(GlobalVariables.dtlReturn);
-
-                                        if (GlobalVariables.hdrReturn[0].serialIdSqlite == 0) {
-                                          // إذا كان صفراً، نحصل على قيمة جديدة
-                                          var newSerialId = await SQLiteDbProvider.db.getMaxCode(4);
-                                          GlobalVariables.hdrReturn[0].serialIdSqlite = newSerialId;
-
-                                          GlobalVariables.hdrReturn[0].serialUser = 0;
-                                          if (GlobalVariables.dtlReturn.isNotEmpty) {
-                                            GlobalVariables.dtlReturn.forEach((element) {
-                                              element.serialId = 0;
-                                              element.serialIdSqlite = 1;
-                                            });
-                                          }
 
 
-                                          GlobalVariables.dtlReturn = List<PosTblSalesDtlModel>.from(tempDtl);
-
-                                        }
 
                                         response = await Api.salesInsert(
                                             GlobalVariables.hdrReturn, GlobalVariables.dtlReturn);
@@ -1847,7 +1830,6 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                             hdrr.docOnID = hdrr.serialID;
                                           }
                                         }
-                                        var tempDtl = List<PosTblSalesDtlModel>.from(GlobalVariables.dtlReturn);
 
                                         if (GlobalVariables.hdrReturn[0].serialIdSqlite == 0) {
                                           // إذا كان صفراً، نحصل على قيمة جديدة
@@ -1855,14 +1837,14 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                           GlobalVariables.hdrReturn[0].serialIdSqlite = newSerialId;
 
                                           GlobalVariables.hdrReturn[0].serialUser = 0;
-                                          if (GlobalVariables.dtlReturn.isNotEmpty) {
-                                            GlobalVariables.dtlReturn.forEach((element) {
-                                              element.serialId = 0;
-                                              element.serialIdSqlite = 1;
-                                            });
+
+                                          for (var element in GlobalVariables.dtlReturn) {
+                                            element.serialId = 0;
+                                            element.serialIdSqlite = await SQLiteDbProvider.db.getMaxCode(4);
                                           }
 
-                                          GlobalVariables.dtlReturn = List<PosTblSalesDtlModel>.from(tempDtl);
+
+
 
                                         }
 
