@@ -759,15 +759,24 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                           fontFamily: "alex",
                           fontWeight: FontWeight.w500),),
                       Padding(padding: EdgeInsets.only(top: 5)),
-                      Text(textDirection: TextDirection.rtl,
+                      GlobalVariables.hdrReturn.isNotEmpty && GlobalVariables.hdrReturn[0].serialID != 0 ? Text(textDirection: TextDirection.rtl,
                         GlobalVariables.hdrReturn.isNotEmpty
-                            ? GlobalVariables.hdrReturn[0].qnt
+                            ? calculateReturnQuantity()
                             .toStringAsFixed(2)
                             : "0.00",
                         style: const TextStyle(fontSize: 16,
                             color: Colors.white,
                             fontFamily: "alex",
-                            fontWeight: FontWeight.w500),),
+                            fontWeight: FontWeight.w500),) :
+                     Text(textDirection: TextDirection.rtl,
+                          GlobalVariables.hdrReturn.isNotEmpty
+                          ? GlobalVariables.hdrReturn[0].qnt
+                          .toStringAsFixed(2)
+                            : "0.00",
+                       style: const TextStyle(fontSize: 16,
+                       color: Colors.white,
+                        fontFamily: "alex",
+                      fontWeight: FontWeight.w500),),
                       Padding(padding: EdgeInsets.only(top: 5)),
 
                     ],
@@ -796,7 +805,16 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                           fontFamily: "alex",
                           fontWeight: FontWeight.w500),),
                       Padding(padding: EdgeInsets.only(top: 5)),
-                      Text(
+                      GlobalVariables.hdrReturn.isNotEmpty &&  GlobalVariables.hdrReturn[0].serialID != 0 ?     Text(
+                        textDirection: TextDirection.rtl,
+                        GlobalVariables.hdrReturn.isNotEmpty
+                            ? calculateReturnNetPrice()
+                            .toStringAsFixed(2)
+                            : "0.00",
+                        style: TextStyle(fontSize: 16,
+                            color: Colors.white,
+                            fontFamily: "alex",
+                            fontWeight: FontWeight.w500),) : Text(
                         textDirection: TextDirection.rtl,
                         GlobalVariables.hdrReturn.isNotEmpty
                             ? GlobalVariables
@@ -1239,7 +1257,24 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
                                           const SizedBox(
                                             height: 12.0,
                                           ),
-                                          Container(
+                                          GlobalVariables.hdrReturn[0].serialID != 0 ? Container(
+                                              height: 45,
+                                              width: double.infinity,
+                                              padding: const EdgeInsets.all(
+                                                  12.0),
+                                              decoration: BoxDecoration(
+                                                border: Border.all(
+                                                    color: Colors.black54,
+                                                    width: 0.5),
+                                                borderRadius: const BorderRadius
+                                                    .all(Radius.circular(
+                                                    5.0) //                 <--- border radius here
+                                                ),
+                                              ),
+                                              child: Text(
+                                                  textDirection: TextDirection
+                                                      .rtl,
+                                                  calculateReturnTotal().toString())) : Container(
                                               height: 45,
                                               width: double.infinity,
                                               padding: const EdgeInsets.all(
@@ -1833,6 +1868,7 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
 
                                         if (GlobalVariables.hdrReturn[0].serialIdSqlite == 0) {
                                           // إذا كان صفراً، نحصل على قيمة جديدة
+
                                           var newSerialId = await SQLiteDbProvider.db.getMaxCode(4);
                                           GlobalVariables.hdrReturn[0].serialIdSqlite = newSerialId;
 
@@ -3206,4 +3242,44 @@ class ReturnInvoiceScreenState extends State<ReturnInvoiceScreen> {
         listOfNumberAndParts: [x, y],
         tafqitUnitCode: TafqitUnitCode.egyptianPound)!;
   }
+
+  double calculateReturnNetPrice() {
+    double netTot = 0.0;
+    double totItemDisc = 0.0;
+
+    for (var i = 0; i < GlobalVariables.dtlReturn.length; i++) {
+      netTot += GlobalVariables.dtlReturn[i].totalPrice;
+      // لو فيه خصومات على مستوى الصنف في المرتجع اضفها هنا بنفس الطريقة
+      totItemDisc += GlobalVariables.dtlReturn[i].totDiscDtl;
+    }
+
+    double discP = GlobalVariables.hdrReturn[0].discP ?? 0.0;
+    double discV = GlobalVariables.hdrReturn[0].discV ?? 0.0;
+
+    double netPrice = (discP != 0.0)
+        ? (netTot - (netTot * discP / 100)) - totItemDisc
+        : (netTot - totItemDisc - discV);
+
+    return netPrice;
+  }
+
+  double calculateReturnQuantity() {
+    double totalQty = 0.0;
+
+    for (var i = 0; i < GlobalVariables.dtlReturn.length; i++) {
+      totalQty += GlobalVariables.dtlReturn[i].quantity;
+    }
+
+    return totalQty;
+  }
+
+  double calculateReturnTotal() {
+    double total = 0.0;
+    for (var i = 0; i < GlobalVariables.dtlReturn.length; i++) {
+      total += GlobalVariables.dtlReturn[i].totalPrice;
+    }
+    return total;
+  }
+
+
 }
